@@ -1,0 +1,353 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    // Validation Blueprint: UserSettings
+    function isValidUserSettings(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'familyName',
+          'dailyLimit',
+          'sleepLockEnabled',
+          'darkMode',
+          'autoNightEnabled',
+          'nightScheduleIdx',
+          'selectedVoice',
+          'aiStyle',
+          'favoriteStoryIds',
+          'cachedEpisodeKeys',
+          'mixerPreset',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'familyName',
+          'dailyLimit',
+          'sleepLockEnabled',
+          'darkMode',
+          'autoNightEnabled',
+          'nightScheduleIdx',
+          'selectedVoice',
+          'aiStyle',
+          'favoriteStoryIds',
+          'cachedEpisodeKeys',
+          'mixerPreset',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.familyName is string && data.familyName.size() >= 1 && data.familyName.size() <= 40 &&
+        data.dailyLimit is number && data.dailyLimit >= 15 && data.dailyLimit <= 90 &&
+        data.sleepLockEnabled is bool &&
+        data.darkMode is bool &&
+        data.autoNightEnabled is bool &&
+        data.nightScheduleIdx is number && data.nightScheduleIdx >= 0 && data.nightScheduleIdx <= 2 &&
+        data.selectedVoice is string && data.selectedVoice.size() <= 20 &&
+        data.selectedVoice in ['温柔妈妈音', '复古电台叔叔', '故事姐姐'] &&
+        data.aiStyle is string && data.aiStyle.size() <= 16 &&
+        data.aiStyle in ['gentle', 'explore'] &&
+        data.favoriteStoryIds is list && data.favoriteStoryIds.size() <= 20 &&
+        (data.favoriteStoryIds.size() == 0 || (data.favoriteStoryIds[0] is string && data.favoriteStoryIds[0].size() <= 64)) &&
+        data.cachedEpisodeKeys is list && data.cachedEpisodeKeys.size() <= 50 &&
+        (data.cachedEpisodeKeys.size() == 0 || (data.cachedEpisodeKeys[0] is string && data.cachedEpisodeKeys[0].size() <= 64)) &&
+        data.mixerPreset is string && data.mixerPreset.size() >= 1 && data.mixerPreset.size() <= 24 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: AiMessage
+    function isValidAiMessage(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'question',
+          'answer',
+          'style',
+          'styleLabel',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'question',
+          'answer',
+          'style',
+          'styleLabel',
+          'createdAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.question is string && data.question.size() >= 1 && data.question.size() <= 200 &&
+        data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 1200 &&
+        data.style is string && data.style.size() <= 16 &&
+        data.style in ['gentle', 'explore'] &&
+        data.styleLabel is string && data.styleLabel.size() <= 16 &&
+        data.styleLabel in ['温柔哄睡', '活泼探索'] &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ListeningLog
+    function isValidListeningLog(data, dateKey) {
+      return data.keys().hasAll([
+          'ownerId',
+          'dateKey',
+          'minutes',
+          'storiesCount',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'dateKey',
+          'minutes',
+          'storiesCount',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidDateKey(data.dateKey) &&
+        data.dateKey == dateKey &&
+        data.minutes is number && data.minutes >= 0 && data.minutes <= 240 &&
+        data.storiesCount is number && data.storiesCount >= 0 && data.storiesCount <= 50 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: SleepDiaryEntry
+    function isValidSleepDiaryEntry(data, dateKey) {
+      return data.keys().hasAll([
+          'ownerId',
+          'dateKey',
+          'bedtime',
+          'mood',
+          'flowerEarned',
+          'storyTitle',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'dateKey',
+          'bedtime',
+          'mood',
+          'flowerEarned',
+          'storyTitle',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidDateKey(data.dateKey) &&
+        data.dateKey == dateKey &&
+        data.bedtime is string && data.bedtime.size() == 5 &&
+        data.bedtime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') &&
+        data.mood is string && data.mood.size() <= 12 &&
+        data.mood in ['sweet', 'calm', 'coaxed'] &&
+        data.flowerEarned is bool &&
+        data.storyTitle is string && data.storyTitle.size() >= 1 && data.storyTitle.size() <= 60 &&
+        data.note is string && data.note.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserSettings(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserSettings(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Update parental guard & appearance settings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'familyName',
+            'dailyLimit',
+            'sleepLockEnabled',
+            'darkMode',
+            'autoNightEnabled',
+            'nightScheduleIdx',
+            'selectedVoice',
+            'aiStyle',
+            'mixerPreset',
+            'updatedAt'
+          ]) ||
+          // Action 2: Update favorites & offline cache list
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'favoriteStoryIds',
+            'cachedEpisodeKeys',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // Subcollection: /users/{userId}/aiMessages/{messageId}
+      match /aiMessages/{messageId} {
+        allow get: if isValidId(userId) &&
+          isValidId(messageId) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentUserExists(userId);
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentUserExists(userId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(messageId) &&
+          isOwner(userId) &&
+          isValidAiMessage(incoming()) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(messageId) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentUserExists(userId);
+      }
+
+      // Subcollection: /users/{userId}/listeningLogs/{dateKey}
+      match /listeningLogs/{dateKey} {
+        allow get: if isValidId(userId) &&
+          isValidDateKey(dateKey) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentUserExists(userId);
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentUserExists(userId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidDateKey(dateKey) &&
+          isOwner(userId) &&
+          isValidListeningLog(incoming(), dateKey) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidDateKey(dateKey) &&
+          isOwner(userId) &&
+          isValidListeningLog(incoming(), dateKey) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'minutes',
+            'storiesCount',
+            'updatedAt'
+          ]) &&
+          parentUserExists(userId);
+
+        allow delete: if false;
+      }
+
+      // Subcollection: /users/{userId}/sleepDiary/{dateKey}
+      match /sleepDiary/{dateKey} {
+        allow get: if isValidId(userId) &&
+          isValidDateKey(dateKey) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentUserExists(userId);
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentUserExists(userId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidDateKey(dateKey) &&
+          isOwner(userId) &&
+          isValidSleepDiaryEntry(incoming(), dateKey) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidDateKey(dateKey) &&
+          isOwner(userId) &&
+          isValidSleepDiaryEntry(incoming(), dateKey) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'bedtime',
+            'mood',
+            'flowerEarned',
+            'storyTitle',
+            'note',
+            'updatedAt'
+          ]) &&
+          parentUserExists(userId);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

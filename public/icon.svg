@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6fbf8" />
+      <stop offset="55%" stop-color="#e3f3ec" />
+      <stop offset="100%" stop-color="#cde8dc" />
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3a987c" />
+      <stop offset="100%" stop-color="#226853" />
+    </linearGradient>
+    <linearGradient id="coralGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f58b6c" />
+      <stop offset="100%" stop-color="#dc5a38" />
+    </linearGradient>
+    <radialGradient id="windowGlow" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#fffdf9" />
+      <stop offset="100%" stop-color="#f0e7db" />
+    </radialGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#174436" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <!-- Fresh Porcelain-Mint Backdrop -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <!-- Soft Studio Aura -->
+  <circle cx="256" cy="248" r="190" fill="#ffffff" fill-opacity="0.45" />
+  <!-- Sculpted Walkman Cassette Body -->
+  <g filter="url(#softShadow)">
+    <rect x="86" y="126" width="340" height="260" rx="54" fill="url(#bodyGrad)" />
+    <rect x="96" y="136" width="320" height="240" rx="46" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="4" />
+    <!-- Top Coral Accent Strip -->
+    <rect x="130" y="156" width="252" height="26" rx="13" fill="url(#coralGrad)" />
+    <!-- Recessed Tape Window -->
+    <rect x="128" y="202" width="256" height="114" rx="28" fill="url(#windowGlow)" />
+    <!-- Left Reel -->
+    <circle cx="192" cy="259" r="36" fill="#2b7e66" />
+    <circle cx="192" cy="259" r="16" fill="#f7fbf9" />
+    <circle cx="192" cy="259" r="6" fill="#e26745" />
+    <!-- Right Reel -->
+    <circle cx="320" cy="259" r="36" fill="#2b7e66" />
+    <circle cx="320" cy="259" r="16" fill="#f7fbf9" />
+    <circle cx="320" cy="259" r="6" fill="#e26745" />
+    <!-- Tape Bridge -->
+    <rect x="228" y="246" width="56" height="26" rx="8" fill="#1e3c33" fill-opacity="0.16" />
+    <circle cx="256" cy="259" r="9" fill="url(#coralGrad)" />
+    <!-- Bottom Tactile Speaker Dots & Play Button -->
+    <circle cx="152" cy="348" r="10" fill="#d9f2e8" fill-opacity="0.85" />
+    <circle cx="182" cy="348" r="10" fill="#d9f2e8" fill-opacity="0.55" />
+    <rect x="224" y="336" width="64" height="24" rx="12" fill="url(#coralGrad)" />
+    <circle cx="330" cy="348" r="10" fill="#d9f2e8" fill-opacity="0.55" />
+    <circle cx="360" cy="348" r="10" fill="#d9f2e8" fill-opacity="0.85" />
+  </g>
+  <!-- Cute Moon & Star Bedtime Sparkle -->
+  <path d="M388 92 C372 95 362 110 365 126 C368 142 383 152 399 149 C387 144 381 131 384 118 C386 107 394 98 403 94 C398 92 393 91 388 92 Z" fill="#f27a57" />
+  <circle cx="122" cy="98" r="8" fill="#3a987c" fill-opacity="0.6" />
+  <circle cx="144" cy="84" r="5" fill="#f27a57" fill-opacity="0.7" />
+</svg>

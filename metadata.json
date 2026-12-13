@@ -1,0 +1,6 @@
+{
+  "name": "故事随身听",
+  "description": "温暖复古的儿童睡前故事随身听与AI伴读电台应用，支持精选磁带书架、小鹿电台姐姐语音互动、4轨助眠白噪音混音台与家长护耳设置。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

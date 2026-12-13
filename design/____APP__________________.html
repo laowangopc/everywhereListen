@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>随身听讲故事 APP - 可交互原型</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: 'var(--c-surface)',
+            'surface-low': 'var(--c-surface-low)',
+            'surface-container': 'var(--c-surface-container)',
+            'surface-high': 'var(--c-surface-high)',
+            primary: 'var(--c-primary)',
+            'primary-accent': 'var(--c-primary-accent)',
+            'primary-soft': 'var(--c-primary-soft)',
+            secondary: 'var(--c-secondary)',
+            'secondary-soft': 'var(--c-secondary-soft)',
+            'on-surface': 'var(--c-on-surface)',
+            'on-surface-variant': 'var(--c-on-surface-variant)',
+            outline: 'var(--c-outline)'
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    :root {
+      --c-surface: #fdf9f3;
+      --c-surface-low: #f7f3ed;
+      --c-surface-container: #f1ede6;
+      --c-surface-high: #eae5dd;
+      --c-primary: #a83c0c;
+      --c-primary-accent: #e86a33;
+      --c-primary-soft: #fce6dc;
+      --c-secondary: #2c5b4c;
+      --c-secondary-soft: #c9efe0;
+      --c-on-surface: #241e1a;
+      --c-on-surface-variant: #695f58;
+      --c-outline: #e5ddd3;
+    }
+    html.dark {
+      --c-surface: #1A1614;
+      --c-surface-low: #2C2622;
+      --c-surface-container: #241F1C;
+      --c-surface-high: #352E2A;
+      --c-primary: #D45B26;
+      --c-primary-accent: #E86A33;
+      --c-primary-soft: #3D251B;
+      --c-secondary: #4D8B76;
+      --c-secondary-soft: #223830;
+      --c-on-surface: #F2EAE1;
+      --c-on-surface-variant: #B5AAA0;
+      --c-outline: #3D3530;
+    }
+    body {
+      background-color: #ebe4d8;
+      color: var(--c-on-surface);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    html.dark body {
+      background-color: #120F0E;
+    }
+    html.dark .bg-white\/90 {
+      background-color: rgba(44, 38, 34, 0.9) !important;
+    }
+    html.dark .bg-white\/85 {
+      background-color: rgba(44, 38, 34, 0.85) !important;
+    }
+    html.dark .bg-white {
+      background-color: #2C2622 !important;
+    }
+    html.dark #player-cover-bg {
+      filter: brightness(0.82) saturate(0.85);
+    }
+    .view-section {
+      display: none;
+      animation: fadeIn 0.24s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+    .shelf-fade {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .reel-spin {
+      animation: spinSlow 6s linear infinite;
+    }
+    .reel-paused {
+      animation-play-state: paused;
+    }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.35);
+    }
+    @keyframes deerTalk {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      25% { transform: translateY(-3px) scale(1.03) rotate(-1.5deg); }
+      75% { transform: translateY(-2px) scale(1.02) rotate(1.5deg); }
+    }
+    @keyframes deerListen {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.75; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .deer-speaking {
+      animation: deerTalk 1.1s ease-in-out infinite;
+    }
+    .deer-listening {
+      animation: deerListen 2.4s ease-in-out infinite;
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .heart-pop {
+      animation: heartPop 0.35s ease-out;
+    }
+    /* Custom scrollbar hide */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Range slider styling */
+    input[type="range"].mixer-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--c-surface-high);
+      outline: none;
+    }
+    input[type="range"].mixer-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--c-primary);
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+<style id="dark-mode-soft-orange">
+  html.dark {
+    --c-primary: #C27D5B;
+    --c-primary-accent: #D19474;
+    --c-primary-soft: #36261E;
+  }
+  html.dark .bg-amber-500 {
+    background-color: #C9976B !important;
+  }
+  html.dark .text-amber-500 {
+    color: #D4A373 !important;
+  }
+</style></head>
+<body class="min-h-screen flex items-center justify-center sm:py-6 bg-[#ebe4d8] dark:bg-[#120F0E] transition-colors duration-300">
+<!-- Mobile Phone Frame Shell -->
+<div class="w-full sm:w-[410px] h-screen sm:h-[844px] bg-surface relative sm:rounded-[40px] sm:border-[8px] sm:border-[#241e1a] dark:sm:border-[#2C2622] shadow-2xl flex flex-col overflow-hidden transition-colors duration-300">
+<!-- Top Phone Status Bar & Speaker -->
+<div class="bg-surface px-6 pt-2.5 pb-1 flex items-center justify-between text-[11px] font-bold text-on-surface shrink-0 select-none z-30 transition-colors duration-300">
+<span>20:30</span>
+<div class="hidden sm:block w-20 h-4 bg-[#241e1a] rounded-full"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[14px]">wifi</span>
+<span class="material-symbols-outlined text-[15px]">battery_full</span>
+</div>
+</div>
+<!-- Scrollable App Content Area -->
+<div class="flex-1 overflow-y-auto no-scrollbar relative" id="app-scroll">
+<!-- ==================== 1. 随身听主界面 ==================== -->
+<section class="view-section active pb-24" id="view-player">
+<header class="flex items-center justify-between px-5 py-3 bg-surface/95 backdrop-blur-sm sticky top-0 z-20 transition-colors duration-300">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-shelf')" title="故事书架">
+<span class="material-symbols-outlined">radio</span>
+</button>
+<h1 class="text-lg font-bold tracking-tight">随身听</h1>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition relative" onclick="openModal('modal-sleep-tip')" title="护耳与睡前提醒">
+<span class="material-symbols-outlined">bedtime</span>
+<span class="w-2 h-2 rounded-full bg-primary-accent absolute top-2 right-2"></span>
+</button>
+</header>
+<div class="px-5 pt-1 space-y-5">
+<!-- Retro Cassette Card -->
+<div class="bg-surface-low border border-outline rounded-3xl p-4 shadow-sm transition-colors duration-300">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-accent animate-pulse" id="player-status-dot"></span>
+<span class="text-xs font-bold text-on-surface-variant" id="player-radio-label">A面 · 睡前故事电台</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full border-2 border-outline flex items-center justify-center reel-spin" id="reel-left">
+<div class="w-1.5 h-1.5 rounded-full bg-on-surface-variant"></div>
+</div>
+<div class="w-5 h-1.5 rounded-full bg-outline"></div>
+<div class="w-6 h-6 rounded-full border-2 border-outline flex items-center justify-center reel-spin" id="reel-right">
+<div class="w-1.5 h-1.5 rounded-full bg-on-surface-variant"></div>
+</div>
+</div>
+</div>
+<div class="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#f6e8d5] via-[#ebd4b7] to-[#dfb992] aspect-[4/3] mb-4 flex items-center justify-center transition-colors duration-500" id="player-cover-bg">
+<div class="relative z-10 text-center px-6">
+<div class="w-20 h-20 mx-auto mb-3 rounded-full bg-white/85 shadow-md flex items-center justify-center text-4xl transition-transform duration-300" id="player-cover-emoji">🦔</div>
+<p class="text-xs font-semibold text-primary tracking-wider uppercase" id="player-cover-en">Autumn Forest Walk</p>
+<p class="text-sm font-bold text-on-surface mt-0.5" id="player-cover-cn">秋日森林漫步 · 暖心伴读</p>
+</div>
+<!-- Bottom floating episode pill -->
+<div class="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-sm rounded-xl px-3.5 py-2 flex items-center justify-between shadow-sm">
+<span class="text-xs font-bold text-on-surface" id="player-ep-badge">第 3 集</span>
+<div class="flex items-end gap-1 h-4" id="player-eq">
+<span class="w-1 bg-primary-accent rounded-full eq-bar" style="height: 10px; animation-delay: 0s;"></span>
+<span class="w-1 bg-amber-500 rounded-full eq-bar" style="height: 16px; animation-delay: 0.15s;"></span>
+<span class="w-1 bg-primary-accent rounded-full eq-bar" style="height: 12px; animation-delay: 0.3s;"></span>
+<span class="w-1 bg-amber-500 rounded-full eq-bar" style="height: 15px; animation-delay: 0.45s;"></span>
+<span class="w-1 bg-primary-accent rounded-full eq-bar" style="height: 8px; animation-delay: 0.2s;"></span>
+</div>
+</div>
+</div>
+<div class="text-center">
+<h2 class="text-xl font-extrabold text-on-surface" id="player-story-title">《森林里的小刺猬》</h2>
+<p class="text-sm text-on-surface-variant mt-1" id="player-story-sub">第3集 · 寻找会唱歌的蘑菇</p>
+</div>
+</div>
+<!-- Interactive Progress Bar -->
+<div class="space-y-1.5 select-none">
+<div class="w-full h-3 flex items-center cursor-pointer group" id="progress-track">
+<div class="w-full h-2 bg-surface-high rounded-full overflow-hidden relative">
+<div class="h-full bg-primary rounded-full transition-all duration-150" id="progress-fill" style="width: 43.5294%;"></div>
+</div>
+</div>
+<div class="flex justify-between text-xs font-semibold text-on-surface-variant">
+<span id="time-current">05:33</span>
+<span id="time-total">12:45</span>
+</div>
+</div>
+<!-- Playback Controls -->
+<div class="flex items-center justify-center gap-7">
+<button class="w-14 h-14 rounded-full bg-surface-low border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition" onclick="prevTrack()">
+<span class="material-symbols-outlined text-2xl">skip_previous</span>
+</button>
+<button class="w-20 h-20 rounded-full bg-primary text-white shadow-lg flex items-center justify-center hover:brightness-110 active:scale-95 transition" id="btn-play-toggle" onclick="togglePlay()">
+<span class="material-symbols-outlined text-4xl" id="icon-play-toggle">pause</span>
+</button>
+<button class="w-14 h-14 rounded-full bg-surface-low border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition" onclick="nextTrack()">
+<span class="material-symbols-outlined text-2xl">skip_next</span>
+</button>
+</div>
+<!-- Quick Action Pills -->
+<div class="grid grid-cols-2 gap-3 pt-1">
+<button class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-secondary-soft text-secondary font-bold text-sm hover:brightness-95 active:scale-95 transition" onclick="navigateTo('view-ai')">
+<span class="material-symbols-outlined text-xl">mic</span>
+<span>AI 对话打断</span>
+</button>
+<button class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-surface-low border border-outline text-on-surface font-bold text-sm hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-timer')">
+<span class="material-symbols-outlined text-xl text-primary">bedtime</span>
+<span id="player-timer-badge">睡前定时 · 30:00</span>
+</button>
+</div>
+</div>
+</section>
+<!-- ==================== 2. AI 语音互动页 ==================== -->
+<section class="view-section pb-24" id="view-ai">
+<header class="flex items-center justify-between px-5 py-3 bg-surface/95 backdrop-blur-sm sticky top-0 z-20 transition-colors duration-300">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-player')">
+<span class="material-symbols-outlined">radio</span>
+</button>
+<h1 class="text-lg font-bold tracking-tight">AI 语音互动</h1>
+<button class="px-3 py-1.5 rounded-full bg-surface-low border border-outline text-xs font-bold text-on-surface-variant hover:bg-surface-container active:scale-95 transition" onclick="clearAiChat()">
+            清空
+          </button>
+</header>
+<div class="px-5 pt-1 flex flex-col items-center space-y-4">
+<!-- Character Pill & Speaking Style Switcher -->
+<div class="w-full flex flex-col items-center gap-2">
+<div class="flex items-center gap-2 bg-surface-low border border-outline rounded-full px-4 py-1.5 shadow-sm transition-colors duration-300">
+<span class="w-6 h-6 rounded-full bg-primary-soft text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">graphic_eq</span>
+</span>
+<span class="font-bold text-xs">小鹿电台姐姐</span>
+<span class="text-[11px] font-semibold bg-secondary-soft text-secondary px-2 py-0.5 rounded-full" id="deer-tone-badge">● 温柔甜美音色</span>
+</div>
+<!-- Speaking Style Quick Toggle Capsules -->
+<div class="flex items-center gap-2 bg-surface-low border border-outline rounded-full p-1 transition-colors duration-300">
+<span class="text-[11px] font-bold text-on-surface-variant pl-2.5">说话风格：</span>
+<button class="ai-style-pill px-3 py-1 rounded-full text-xs font-bold bg-primary text-white transition" onclick="setAiStyle('gentle', this)">🌙 温柔哄睡</button>
+<button class="ai-style-pill px-3 py-1 rounded-full text-xs font-bold text-on-surface-variant hover:text-on-surface transition" onclick="setAiStyle('explore', this)">✨ 活泼探索</button>
+</div>
+</div>
+<!-- Deer Avatar with Multi-layer Soundwave Rings & Sparkles -->
+<div class="relative w-44 h-44 flex items-center justify-center my-1 cursor-pointer select-none" onclick="toggleDeerState()">
+<div class="absolute inset-0 rounded-full border-2 border-primary-accent/35 pulse-ring"></div>
+<div class="absolute inset-2 rounded-full border border-amber-400/30 pulse-ring" style="animation-delay: 0.6s;"></div>
+<div class="absolute inset-4 rounded-full bg-gradient-to-br from-amber-200/50 to-orange-300/40"></div>
+<!-- Floating notes & stars -->
+<span class="absolute top-2 left-3 text-amber-500 text-sm animate-bounce">✨</span>
+<span class="absolute top-4 right-2 text-primary-accent text-sm animate-pulse">♪</span>
+<span class="absolute bottom-5 left-2 text-secondary text-xs animate-pulse">♫</span>
+<div class="relative w-32 h-32 rounded-full border-4 border-white shadow-lg overflow-hidden bg-surface-low deer-speaking" id="deer-avatar-wrap">
+<img alt="小鹿电台姐姐" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrDMhhuPuV2l2JcwphKOCFInh6fQNrmPJOQiDBkyx8owrP_9yIOxMwPV3KN6OlQ_pEtzTijkCbSiev6TmgloR-oU2jGXvdVUUypRhiwPU-GDBEkhOcrxU0h0PxLj9-ZVDXuJy4KWpDzwZv-H6O4DzL3dS61g6h19xRHq9OnFeBX0GSWNcZBoiPSfTMLQFvGhmV3ED0eImSScmEKzxgTWs8wGAjXPgeqBn2N2_id4n1Q"/>
+</div>
+<div class="absolute -bottom-1 bg-white border border-outline rounded-full px-3 py-1 shadow-sm flex items-center gap-1" id="deer-eq-badge">
+<span class="w-1 h-3 bg-primary-accent rounded-full eq-bar"></span>
+<span class="w-1 h-4 bg-primary rounded-full eq-bar" style="animation-delay: 0.2s;"></span>
+<span class="w-1 h-3 bg-primary-accent rounded-full eq-bar" style="animation-delay: 0.4s;"></span>
+</div>
+</div>
+<p class="text-xs font-bold text-primary flex items-center gap-1.5" id="deer-status-text">
+<span class="w-2 h-2 rounded-full bg-primary-accent"></span>
+<span>轻声细语为你解答中...（轻点小鹿可切换状态）</span>
+</p>
+<!-- Conversation Area -->
+<div class="w-full space-y-3" id="ai-chat-area">
+<!-- Question Bubble -->
+<div class="w-full flex justify-end">
+<div class="bg-primary-soft/80 border border-primary-accent/20 rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%]">
+<p class="text-[11px] font-bold text-primary mb-0.5">我的提问</p>
+<p class="text-sm font-bold text-on-surface" id="ai-question-text">“为什么恐龙会灭绝呀？”</p>
+</div>
+</div>
+<!-- Answer Card -->
+<div class="w-full bg-surface-low border border-outline rounded-2xl p-4 space-y-2 transition-colors duration-300">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-primary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base">volume_up</span>
+                  小鹿电台姐姐说
+                </span>
+<span class="text-[11px] font-semibold bg-surface-high text-on-surface-variant px-2 py-0.5 rounded-full">语音字幕</span>
+</div>
+<p class="text-sm leading-relaxed text-on-surface" id="ai-answer-text">
+                很久很久以前，有一颗大大的小行星撞到了地球，扬起了厚厚的灰尘遮住了太阳，地球变得好冷好冷，恐龙找不到食物就慢慢消失啦。现在它们变成了博物馆里的化石，安安静静地睡在那里呢。
+              </p>
+</div>
+</div>
+<!-- Empty State (hidden by default) -->
+<div class="hidden w-full bg-surface-low border border-dashed border-outline rounded-2xl p-6 text-center space-y-2" id="ai-empty-state">
+<div class="text-3xl">🦌</div>
+<p class="text-sm font-bold text-on-surface">还没有对话哦</p>
+<p class="text-xs text-on-surface-variant">点击下方趣味问题，或按住说话向小鹿提问吧！</p>
+</div>
+<!-- Quick Question Pills -->
+<div class="w-full space-y-1.5">
+<p class="text-[11px] font-bold text-on-surface-variant">试试这样问小鹿：</p>
+<div class="flex flex-wrap gap-2">
+<button class="px-3 py-1.5 rounded-full bg-surface-low border border-outline text-xs font-semibold hover:bg-primary-soft hover:border-primary-accent/30 transition" onclick="askQuickQuestion('dinosaur')">🦕 为什么恐龙会灭绝呀？</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-low border border-outline text-xs font-semibold hover:bg-primary-soft hover:border-primary-accent/30 transition" onclick="askQuickQuestion('moon')">🌙 月亮为什么会跟着我走？</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-low border border-outline text-xs font-semibold hover:bg-primary-soft hover:border-primary-accent/30 transition" onclick="askQuickQuestion('hedgehog')">🦔 小刺猬冬天睡在哪里？</button>
+</div>
+</div>
+<!-- Collapsible Conversation History Panel for Parents -->
+<div class="w-full bg-surface-low border border-outline rounded-2xl overflow-hidden transition-colors duration-300">
+<button class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-surface-container/60 transition" onclick="toggleAiHistory()">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-base text-secondary">history</span>
+<span class="text-xs font-extrabold">对话记录（家长查看）</span>
+<span class="text-[10px] font-bold bg-secondary-soft text-secondary px-2 py-0.5 rounded-full" id="ai-history-count">3条</span>
+</div>
+<span class="material-symbols-outlined text-lg text-on-surface-variant transition-transform duration-200" id="ai-history-chevron">expand_more</span>
+</button>
+<div class="hidden px-4 pb-3 pt-1 space-y-2 border-t border-outline/60" id="ai-history-list">
+<!-- Dynamically rendered -->
+</div>
+</div>
+<!-- Bottom Action Buttons -->
+<div class="w-full flex items-center gap-3 pt-1">
+<button class="px-4 py-3 rounded-2xl bg-surface-low border border-outline flex flex-col items-center justify-center text-xs font-bold text-on-surface hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-player')">
+<span class="material-symbols-outlined text-xl text-secondary mb-0.5">menu_book</span>
+<span>返回听故事</span>
+</button>
+<button class="flex-1 py-3 px-5 rounded-2xl bg-primary text-white shadow-md flex items-center justify-center gap-3 hover:brightness-110 active:scale-95 transition" onclick="toggleDeerState()">
+<span class="material-symbols-outlined text-2xl">mic</span>
+<div class="text-left">
+<p class="text-sm font-extrabold leading-tight" id="btn-mic-title">按住说话 / 轻点打断</p>
+<p class="text-[11px] opacity-85">切换聆听与解答状态</p>
+</div>
+</button>
+</div>
+</div>
+</section>
+<!-- ==================== 3. 故事书架页 ==================== -->
+<section class="view-section pb-24" id="view-shelf">
+<header class="flex items-center justify-between px-5 py-3 bg-surface/95 backdrop-blur-sm sticky top-0 z-20 transition-colors duration-300">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-player')">
+<span class="material-symbols-outlined">radio</span>
+</button>
+<h1 class="text-lg font-bold tracking-tight">故事书架</h1>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-timer')">
+<span class="material-symbols-outlined">bedtime</span>
+</button>
+</header>
+<div class="px-5 pt-1 space-y-4">
+<!-- Continue Listening Quick Banner -->
+<div class="bg-primary-soft/80 border border-primary-accent/25 rounded-2xl px-3.5 py-2.5 flex items-center gap-3 cursor-pointer hover:brightness-95 active:scale-[0.99] transition" onclick="continueListening()">
+<div class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-xl shadow-sm shrink-0" id="shelf-continue-emoji">🦔</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] font-extrabold text-primary uppercase tracking-wider">继续收听</span>
+<span class="text-[10px] font-semibold text-on-surface-variant" id="shelf-continue-progress">已播 05:33 / 12:45</span>
+</div>
+<p class="text-xs font-extrabold text-on-surface truncate" id="shelf-continue-title">《森林里的小刺猬》· 第3集</p>
+</div>
+<span class="px-3 py-1.5 rounded-full bg-primary text-white text-xs font-bold flex items-center gap-1 shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-sm">play_arrow</span>继续
+          </span>
+</div>
+<!-- Search -->
+<div class="flex items-center gap-2.5 bg-surface-low border border-outline rounded-full px-4 py-2.5 focus-within:border-primary transition">
+<span class="material-symbols-outlined text-on-surface-variant text-xl">search</span>
+<input class="bg-transparent text-sm w-full outline-none border-none p-0 focus:ring-0 placeholder:text-on-surface-variant/70 text-on-surface" id="shelf-search" oninput="filterShelf()" placeholder="搜索故事、十万个为什么或磁带编号..." type="text"/>
+<button class="hidden text-on-surface-variant hover:text-on-surface" id="btn-clear-search" onclick="clearShelfSearch()">
+<span class="material-symbols-outlined text-lg">close</span>
+</button>
+</div>
+<!-- Age Filter -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+<button class="age-pill px-4 py-1.5 rounded-full text-xs font-bold bg-secondary text-white transition shrink-0" onclick="selectAge('全部', this)">全部</button>
+<button class="age-pill px-4 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline text-on-surface-variant transition shrink-0" onclick="selectAge('3-5岁', this)">3-5岁</button>
+<button class="age-pill px-4 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline text-on-surface-variant transition shrink-0" onclick="selectAge('6-8岁', this)">6-8岁</button>
+<button class="age-pill px-4 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline text-on-surface-variant transition shrink-0" onclick="selectAge('9-12岁', this)">9-12岁</button>
+</div>
+<!-- Today's Radio -->
+<div id="shelf-radio-section">
+<div class="flex items-center justify-between mb-2.5">
+<h2 class="text-base font-extrabold flex items-center gap-2">
+<span class="w-1.5 h-4 rounded-full bg-primary"></span>
+                今日推荐电台
+              </h2>
+<span class="text-xs font-semibold text-on-surface-variant">FM 92.6 · 每日更新</span>
+</div>
+<div class="bg-surface-low border border-outline rounded-2xl p-3.5 flex gap-3.5 items-center cursor-pointer hover:bg-surface-container/60 active:scale-[0.99] transition" onclick="openStoryDetail('secret-radio')">
+<div class="w-20 h-20 rounded-xl bg-gradient-to-br from-indigo-900 to-amber-700 flex items-center justify-center text-3xl shrink-0 shadow-sm">🌙</div>
+<div class="flex-1 min-w-0">
+<span class="text-[10px] font-bold bg-primary-soft text-primary px-2 py-0.5 rounded-full">睡前电台</span>
+<h3 class="text-base font-extrabold mt-1 truncate">《森林里的秘密电台》</h3>
+<p class="text-xs text-on-surface-variant line-clamp-2 mt-0.5">轻柔风铃与森林晚安故事，陪伴宝贝进入甜美梦乡。</p>
+<div class="flex items-center justify-between mt-2">
+<span class="text-xs font-semibold text-on-surface-variant">共5集 · 4-8岁</span>
+<span class="px-3 py-1 rounded-full bg-primary text-white text-xs font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">play_arrow</span>收听
+                  </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Tape Shelf -->
+<div>
+<div class="flex items-center justify-between mb-2.5">
+<h2 class="text-base font-extrabold flex items-center gap-2">
+<span class="w-1.5 h-4 rounded-full bg-amber-600"></span>
+                精选磁带书架
+              </h2>
+<span class="text-xs font-semibold text-on-surface-variant">点击卡片查看详情</span>
+</div>
+<div class="space-y-3" id="shelf-list">
+<!-- Dynamically rendered -->
+</div>
+<!-- Empty Search State -->
+<div class="hidden bg-surface-low border border-dashed border-outline rounded-3xl p-8 text-center space-y-3 mt-2" id="shelf-empty">
+<div class="w-16 h-16 mx-auto rounded-2xl bg-surface-high flex items-center justify-center text-3xl">📼</div>
+<h3 class="text-sm font-extrabold">没有找到相关磁带故事</h3>
+<p class="text-xs text-on-surface-variant">换个关键词试试，或者清空搜索看看全部故事</p>
+<button class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold" onclick="clearShelfSearch()">清空搜索</button>
+</div>
+</div>
+</div>
+</section>
+<!-- ==================== 4. 个人中心与家长设置 ==================== -->
+<section class="view-section pb-24" id="view-profile">
+<header class="flex items-center justify-between px-5 py-3 bg-surface/95 backdrop-blur-sm sticky top-0 z-20 transition-colors duration-300">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-player')">
+<span class="material-symbols-outlined">radio</span>
+</button>
+<h1 class="text-lg font-bold tracking-tight">我的与家长设置</h1>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-timer')">
+<span class="material-symbols-outlined">bedtime</span>
+</button>
+</header>
+<div class="px-5 pt-1 space-y-5">
+<!-- Family Card -->
+<div class="bg-surface-low border border-outline rounded-3xl p-4 space-y-4 transition-colors duration-300">
+<div class="flex items-center gap-3.5">
+<div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-2xl border-2 border-white shadow-sm">👧</div>
+<div class="flex-1">
+<div class="flex items-center gap-2">
+<h2 class="text-base font-extrabold">林小星的家庭电台</h2>
+<span class="text-[10px] font-bold bg-secondary-soft text-secondary px-2 py-0.5 rounded-full">家庭会员</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-0.5">绑定设备：复古随身听 Mini · 电量 85%</p>
+</div>
+</div>
+<div class="bg-surface border border-outline rounded-2xl p-3.5 space-y-2 transition-colors duration-300">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-primary">headphones</span>
+                  今日已收听 35 分钟 · 护耳模式
+                </span>
+<span class="text-[11px] font-bold bg-secondary-soft text-secondary px-2 py-0.5 rounded-full" id="limit-remain-badge">剩余 10 分钟</span>
+</div>
+<div class="w-full h-2 bg-surface-high rounded-full overflow-hidden">
+<div class="w-[78%] h-full bg-primary rounded-full transition-all" id="ear-progress-bar"></div>
+</div>
+</div>
+<!-- Quick Links: 我的收藏 & 最近播放 -->
+<div class="grid grid-cols-2 gap-2.5">
+<button class="py-2.5 px-3 rounded-2xl bg-surface border border-outline flex items-center justify-center gap-1.5 text-xs font-bold hover:bg-surface-container active:scale-95 transition" onclick="openModal('modal-favorites')">
+<span class="material-symbols-outlined text-base text-primary">favorite</span>
+<span>我的收藏</span>
+</button>
+<button class="py-2.5 px-3 rounded-2xl bg-surface border border-outline flex items-center justify-center gap-1.5 text-xs font-bold hover:bg-surface-container active:scale-95 transition" onclick="openModal('modal-recent')">
+<span class="material-symbols-outlined text-base text-secondary">history</span>
+<span>最近播放</span>
+</button>
+</div>
+</div>
+<!-- Weekly Listening Report Entry Card -->
+<div class="bg-surface-low border border-outline rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-surface-container/60 active:scale-[0.99] transition" onclick="openModal('modal-weekly-report')">
+<div class="flex items-center gap-3">
+<span class="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">bar_chart</span>
+</span>
+<div>
+<div class="flex items-center gap-2">
+<p class="text-sm font-extrabold">本周收听报告</p>
+<span class="text-[10px] font-bold bg-secondary-soft text-secondary px-2 py-0.5 rounded-full">累计 3.5 小时</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-0.5">偏好：睡前童话 62% · 自然科普 28%</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<!-- Parent Guard -->
+<div class="space-y-3">
+<h3 class="text-sm font-extrabold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-lg text-primary">shield</span>
+              家长守护设置
+            </h3>
+<div class="bg-surface-low border border-outline rounded-2xl p-4 space-y-4 transition-colors duration-300">
+<div class="space-y-2.5">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-sm font-bold">每日收听时长限制</p>
+<p class="text-xs text-on-surface-variant">到达上限后将自动暂停播放</p>
+</div>
+<span class="text-xs font-bold bg-primary-soft text-primary px-3 py-1 rounded-full" id="limit-badge">45分钟</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="w-9 h-9 rounded-full bg-surface border border-outline flex items-center justify-center font-bold hover:bg-surface-container active:scale-95 transition" onclick="adjustLimit(-5)">-</button>
+<div class="flex-1 h-2 bg-surface-high rounded-full overflow-hidden">
+<div class="w-1/2 h-full bg-primary rounded-full transition-all" id="limit-bar"></div>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface border border-outline flex items-center justify-center font-bold hover:bg-surface-container active:scale-95 transition" onclick="adjustLimit(5)">+</button>
+</div>
+</div>
+<div class="pt-3 border-t border-outline flex items-center justify-between">
+<div>
+<p class="text-sm font-bold">睡前自动锁屏时段</p>
+<p class="text-xs text-on-surface-variant">21:30 - 07:00 仅保留哄睡白噪音</p>
+</div>
+<input checked="" class="w-5 h-5 accent-primary rounded cursor-pointer" onchange="showToast(this.checked ? '已开启睡前自动锁屏' : '已关闭睡前自动锁屏')" type="checkbox"/>
+</div>
+<div class="pt-3 border-t border-outline flex items-center justify-between">
+<div>
+<p class="text-sm font-bold flex items-center gap-1.5">
+<span>夜间深色护眼模式</span>
+<span class="text-[10px] font-bold bg-primary-soft text-primary px-2 py-0.5 rounded-full">低蓝光</span>
+</p>
+<p class="text-xs text-on-surface-variant">柔和深暖色调，夜晚伴读不刺眼</p>
+</div>
+<input class="dark-mode-toggle w-5 h-5 accent-primary rounded cursor-pointer" onchange="toggleDarkMode(this.checked)" type="checkbox"/>
+</div>
+<div class="pt-3 border-t border-outline space-y-2.5">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-sm font-bold flex items-center gap-1.5">
+<span>定时自动开启夜间模式</span>
+<span class="text-[10px] font-bold bg-secondary-soft text-secondary px-2 py-0.5 rounded-full">智能护眼</span>
+</p>
+<p class="text-xs text-on-surface-variant">到达设定时段自动切换深色护眼</p>
+</div>
+<input class="w-5 h-5 accent-primary rounded cursor-pointer" id="auto-night-toggle" onchange="toggleAutoNight(this.checked)" type="checkbox"/>
+</div>
+<div class="flex items-center justify-between gap-2 bg-surface border border-outline rounded-xl px-3 py-2 transition-colors duration-300">
+<button class="flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary transition text-left" onclick="cycleNightSchedule()" title="点击切换生效时段">
+<span class="material-symbols-outlined text-base text-primary">schedule</span>
+<span id="night-schedule-label">20:00 - 次日 07:00</span>
+<span class="text-[10px] text-on-surface-variant font-normal">(点击切换)</span>
+</button>
+<button class="px-2.5 py-1 rounded-full bg-primary-soft text-primary text-[11px] font-bold hover:brightness-95 active:scale-95 transition shrink-0" onclick="simulateAutoNightTrigger()">模拟到达定时</button>
+</div>
+</div>
+</div>
+</div>
+<!-- AI Voice Selection -->
+<div class="space-y-2.5">
+<h3 class="text-sm font-extrabold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-lg text-primary">graphic_eq</span>
+              AI 音色选择（点击试听切换）
+            </h3>
+<div class="voice-card bg-surface-low border-2 border-primary rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition" onclick="selectVoice(this, '温柔妈妈音')">
+<div class="flex items-center gap-3">
+<span class="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center">
+<span class="material-symbols-outlined">favorite</span>
+</span>
+<div>
+<p class="text-sm font-extrabold">温柔妈妈音</p>
+<p class="text-xs text-on-surface-variant">温暖柔和，适合睡前童话与安抚故事</p>
+</div>
+</div>
+<span class="voice-badge text-[11px] font-bold text-primary">使用中</span>
+</div>
+<div class="voice-card bg-surface-low border border-outline rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition" onclick="selectVoice(this, '复古电台叔叔')">
+<div class="flex items-center gap-3">
+<span class="w-10 h-10 rounded-full bg-surface-high text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined">radio</span>
+</span>
+<div>
+<p class="text-sm font-extrabold">复古电台叔叔</p>
+<p class="text-xs text-on-surface-variant">磁性低沉，适合科普探索与历史冒险</p>
+</div>
+</div>
+<span class="voice-badge text-[11px] font-semibold text-on-surface-variant">试听</span>
+</div>
+<div class="voice-card bg-surface-low border border-outline rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition" onclick="selectVoice(this, '故事姐姐')">
+<div class="flex items-center gap-3">
+<span class="w-10 h-10 rounded-full bg-surface-high text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined">auto_awesome</span>
+</span>
+<div>
+<p class="text-sm font-extrabold">故事姐姐</p>
+<p class="text-xs text-on-surface-variant">清脆活泼，适合奇幻冒险与互动问答</p>
+</div>
+</div>
+<span class="voice-badge text-[11px] font-semibold text-on-surface-variant">试听</span>
+</div>
+</div>
+<!-- Cache -->
+<div class="bg-surface-low border border-outline rounded-2xl p-4 flex items-center justify-between transition-colors duration-300">
+<div>
+<p class="text-sm font-extrabold">离线缓存管理</p>
+<p class="text-xs text-on-surface-variant" id="cache-size-text">已缓存 12 个故事 · 占用 186 MB</p>
+</div>
+<button class="px-3.5 py-2 rounded-xl bg-surface border border-outline text-xs font-bold hover:bg-surface-container active:scale-95 transition" onclick="openModal('modal-clear-cache')">清理缓存</button>
+</div>
+</div>
+</section>
+<!-- ==================== 5. 故事详情页 (二级页) ==================== -->
+<section class="view-section pb-10" id="view-detail">
+<header class="flex items-center justify-between px-5 py-3 bg-surface/95 backdrop-blur-sm sticky top-0 z-20 transition-colors duration-300">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-shelf')">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-lg font-bold tracking-tight">故事详情</h1>
+<div class="flex items-center gap-1">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition" onclick="openShareModal()">
+<span class="material-symbols-outlined">share</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition" onclick="openModal('modal-cache-confirm')">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+</header>
+<div class="px-5 pt-2 space-y-5">
+<div class="bg-surface-low border border-outline rounded-3xl p-5 text-center space-y-3 transition-colors duration-300">
+<div class="w-32 h-32 mx-auto rounded-2xl bg-gradient-to-br from-amber-200 to-orange-300 flex items-center justify-center text-6xl shadow-md" id="detail-emoji">🐿️</div>
+<div class="flex items-center justify-center gap-2">
+<span class="text-xs font-bold bg-secondary-soft text-secondary px-2.5 py-0.5 rounded-full" id="detail-age">4-8岁</span>
+<span class="text-xs font-bold bg-surface-high text-on-surface-variant px-2.5 py-0.5 rounded-full" id="detail-tag">睡前故事 · 自然奇遇</span>
+</div>
+<h2 class="text-xl font-extrabold" id="detail-title">《森林里的秘密电台》</h2>
+<div class="space-y-1">
+<p class="text-xs leading-relaxed text-on-surface-variant line-clamp-2 transition-all" id="detail-desc">
+              每当夜幕降临，老橡树洞里的复古电台就会准时亮起暖黄色的信号灯。跟着小松鼠主播和森林伙伴们，一起收听奇幻晚安故事吧。
+            </p>
+<button class="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-0.5" id="detail-desc-toggle" onclick="toggleDetailDesc()">
+<span>展开完整简介</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</button>
+</div>
+<div class="flex items-center gap-2.5 pt-2">
+<button class="flex-1 py-3 rounded-full bg-primary text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 active:scale-95 transition" onclick="playCurrentDetail(0)">
+<span class="material-symbols-outlined text-lg">play_arrow</span>全部播放
+              </button>
+<button class="px-4 py-3 rounded-full bg-surface border border-outline font-bold text-sm flex items-center gap-1.5 hover:bg-surface-container active:scale-95 transition" onclick="navigateTo('view-timer')">
+<span class="material-symbols-outlined text-lg text-primary">bedtime</span>睡前定时
+              </button>
+</div>
+</div>
+<!-- Episode List -->
+<div class="space-y-2.5">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-extrabold">剧集列表</h3>
+<span class="text-xs text-on-surface-variant" id="detail-ep-count">已更新至第 5 集</span>
+</div>
+<div class="space-y-2.5" id="detail-episodes">
+<!-- Dynamically rendered -->
+</div>
+</div>
+</div>
+</section>
+<!-- ==================== 6. 睡前定时与助眠白噪音 (二级页) ==================== -->
+<section class="view-section pb-24" id="view-timer">
+<header class="flex items-center justify-between px-5 py-3 bg-surface/95 backdrop-blur-sm sticky top-0 z-20 transition-colors duration-300">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition" onclick="goBack()">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-lg font-bold tracking-tight">睡前定时与助眠</h1>
+<button class="px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-bold flex items-center gap-1" onclick="openModal('modal-sleep-tip')">
+<span class="material-symbols-outlined text-sm">bedtime</span>哄睡模式
+          </button>
+</header>
+<div class="px-5 pt-1 space-y-5">
+<!-- Timer Card -->
+<div class="bg-surface-low border border-outline rounded-3xl p-5 text-center space-y-4 transition-colors duration-300">
+<div class="w-40 h-40 mx-auto rounded-full border-4 border-dashed border-outline flex flex-col items-center justify-center bg-surface transition-colors duration-300">
+<span class="text-xs text-on-surface-variant font-semibold">倒计时关闭</span>
+<span class="text-3xl font-extrabold my-1 tabular-nums" id="timer-display">30:00</span>
+<button class="px-3.5 py-1.5 rounded-full bg-primary text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition" id="btn-timer-toggle" onclick="toggleTimerRunning()">
+<span class="material-symbols-outlined text-sm" id="icon-timer-toggle">play_arrow</span>
+<span id="text-timer-toggle">开始计时</span>
+</button>
+</div>
+<div class="flex flex-wrap justify-center gap-2">
+<button class="timer-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface border border-outline" onclick="setTimerPreset(15, this)">15分钟</button>
+<button class="timer-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-secondary text-white" onclick="setTimerPreset(30, this)">30分钟</button>
+<button class="timer-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface border border-outline" onclick="setTimerPreset(45, this)">45分钟</button>
+<button class="timer-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface border border-outline" onclick="setTimerPreset(12, this, '播完当前故事')">播完当前故事</button>
+</div>
+<div class="pt-2 border-t border-outline flex items-center justify-between text-left">
+<div>
+<p class="text-xs font-bold">倒计时结束前音量渐弱</p>
+<p class="text-[11px] text-on-surface-variant">最后 60 秒温柔淡出，护耳不惊醒宝贝</p>
+</div>
+<input checked="" class="w-5 h-5 accent-primary rounded cursor-pointer" onchange="showToast(this.checked ? '已开启倒计时音量渐弱' : '已关闭音量渐弱')" type="checkbox"/>
+</div>
+</div>
+<!-- 4-Track White Noise Mixer -->
+<div class="space-y-3">
+<h3 class="text-sm font-extrabold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-lg text-secondary">graphic_eq</span>
+              助眠白噪音混音台（4轨独立调节）
+            </h3>
+<!-- Sleep Recipe Presets -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+<span class="text-[11px] font-bold text-on-surface-variant shrink-0">助眠配方：</span>
+<button class="preset-pill px-3 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline hover:bg-primary-soft hover:border-primary-accent/30 transition shrink-0" onclick="applyMixerPreset('rain-fire', this)">🌧️ 雨夜壁炉</button>
+<button class="preset-pill px-3 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline hover:bg-primary-soft hover:border-primary-accent/30 transition shrink-0" onclick="applyMixerPreset('forest-night', this)">🌲 森林夏夜</button>
+<button class="preset-pill px-3 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline hover:bg-primary-soft hover:border-primary-accent/30 transition shrink-0" onclick="applyMixerPreset('sweet-lullaby', this)">🎵 温柔摇篮</button>
+</div>
+<div class="space-y-2.5" id="mixer-tracks">
+<!-- Dynamically rendered -->
+</div>
+</div>
+</div>
+<!-- Sticky Bottom CTA inside phone frame -->
+<div class="sticky bottom-0 left-0 right-0 bg-surface/95 backdrop-blur-md border-t border-outline px-5 py-3 flex items-center justify-between z-30 mt-4 transition-colors duration-300">
+<div class="min-w-0 pr-2">
+<p class="text-[11px] text-on-surface-variant">当前混音组合</p>
+<p class="text-xs font-extrabold truncate" id="mixer-summary">夏夜虫鸣 · 温暖壁炉</p>
+</div>
+<button class="px-5 py-2.5 rounded-full bg-primary text-white text-sm font-bold flex items-center gap-1.5 shadow-md active:scale-95 transition shrink-0" onclick="openModal('modal-sleep-tip')">
+<span class="material-symbols-outlined text-lg">bedtime</span>开始哄睡
+          </button>
+</div>
+</section>
+</div>
+<!-- ==================== 底部一级导航栏 (4 Tabs) ==================== -->
+<nav class="bg-surface-container/95 backdrop-blur-md border-t border-outline rounded-t-2xl px-3 py-2 flex justify-around items-center z-30 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] transition-colors duration-300" id="bottom-nav">
+<button class="nav-tab flex flex-col items-center justify-center px-4 py-1.5 rounded-full bg-primary-accent text-white transition" data-tab="view-player" onclick="navigateTo('view-player')">
+<span class="material-symbols-outlined text-xl">radio</span>
+<span class="text-[11px] font-bold mt-0.5">随身听</span>
+</button>
+<button class="nav-tab flex flex-col items-center justify-center px-4 py-1.5 rounded-full text-on-surface-variant transition" data-tab="view-ai" onclick="navigateTo('view-ai')">
+<span class="material-symbols-outlined text-xl">graphic_eq</span>
+<span class="text-[11px] font-bold mt-0.5">AI互动</span>
+</button>
+<button class="nav-tab flex flex-col items-center justify-center px-4 py-1.5 rounded-full text-on-surface-variant transition" data-tab="view-shelf" onclick="navigateTo('view-shelf')">
+<span class="material-symbols-outlined text-xl">menu_book</span>
+<span class="text-[11px] font-bold mt-0.5">故事书架</span>
+</button>
+<button class="nav-tab flex flex-col items-center justify-center px-4 py-1.5 rounded-full text-on-surface-variant transition" data-tab="view-profile" onclick="navigateTo('view-profile')">
+<span class="material-symbols-outlined text-xl">person</span>
+<span class="text-[11px] font-bold mt-0.5">我的</span>
+</button>
+</nav>
+<!-- ==================== 弹窗 & 轻提示 ==================== -->
+<div class="absolute inset-0 bg-black/40 z-50 hidden items-center justify-center px-6" id="modal-sleep-tip" onclick="closeModal('modal-sleep-tip')">
+<div class="bg-surface rounded-3xl p-6 max-w-sm w-full text-center space-y-3 shadow-2xl border border-outline transition-colors duration-300" onclick="event.stopPropagation()">
+<div class="w-14 h-14 mx-auto rounded-full bg-primary-soft text-primary flex items-center justify-center text-2xl">🌙</div>
+<h3 class="text-lg font-extrabold">晚安哄睡模式已开启</h3>
+<p class="text-xs text-on-surface-variant leading-relaxed">护耳音量已锁定，将在倒计时结束后温柔淡出音量并自动暂停播放，祝宝贝做个甜甜的好梦。</p>
+<div class="bg-surface-low border border-outline rounded-2xl px-4 py-3 flex items-center justify-between text-left">
+<div>
+<p class="text-xs font-bold">夜间深色护眼模式</p>
+<p class="text-[11px] text-on-surface-variant">低蓝光深暖配色，夜晚更护眼</p>
+</div>
+<input class="dark-mode-toggle w-5 h-5 accent-primary rounded cursor-pointer" onchange="toggleDarkMode(this.checked)" type="checkbox"/>
+</div>
+<button class="w-full py-2.5 rounded-full bg-primary text-white font-bold text-sm" onclick="closeModal('modal-sleep-tip')">好的，晚安</button>
+</div>
+</div>
+<div class="absolute inset-0 bg-black/40 z-50 hidden items-center justify-center px-6" id="modal-clear-cache" onclick="closeModal('modal-clear-cache')">
+<div class="bg-surface rounded-3xl p-6 max-w-sm w-full text-center space-y-3 shadow-2xl border border-outline transition-colors duration-300" onclick="event.stopPropagation()">
+<h3 class="text-lg font-extrabold">确认清理离线缓存？</h3>
+<p class="text-xs text-on-surface-variant">将释放 186 MB 存储空间，已订阅的故事仍可在线收听。</p>
+<div class="flex gap-2.5 pt-1">
+<button class="flex-1 py-2.5 rounded-full bg-surface-low border border-outline font-bold text-sm" onclick="closeModal('modal-clear-cache')">取消</button>
+<button class="flex-1 py-2.5 rounded-full bg-primary text-white font-bold text-sm" onclick="confirmClearCache()">确认清理</button>
+</div>
+</div>
+</div>
+<div class="absolute inset-0 bg-black/40 z-50 hidden items-center justify-center px-6" id="modal-cache-confirm" onclick="closeModal('modal-cache-confirm')">
+<div class="bg-surface rounded-3xl p-6 max-w-sm w-full text-center space-y-3 shadow-2xl border border-outline transition-colors duration-300" onclick="event.stopPropagation()">
+<div class="w-12 h-12 mx-auto rounded-full bg-secondary-soft text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined">download</span>
+</div>
+<h3 class="text-lg font-extrabold">离线缓存整张磁带？</h3>
+<p class="text-xs text-on-surface-variant">约占用 24 MB 空间，断网或户外出行也能随时收听。</p>
+<div class="flex gap-2.5 pt-1">
+<button class="flex-1 py-2.5 rounded-full bg-surface-low border border-outline font-bold text-sm" onclick="closeModal('modal-cache-confirm')">取消</button>
+<button class="flex-1 py-2.5 rounded-full bg-primary text-white font-bold text-sm" onclick="closeModal('modal-cache-confirm'); showToast('已加入离线缓存队列')">立即缓存</button>
+</div>
+</div>
+</div>
+<!-- Retro Cassette Share Card Modal -->
+<div class="absolute inset-0 bg-black/40 z-50 hidden items-center justify-center px-6" id="modal-share" onclick="closeModal('modal-share')">
+<div class="bg-surface rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-outline transition-colors duration-300" onclick="event.stopPropagation()">
+<div class="flex items-center justify-between">
+<span class="text-xs font-extrabold text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-base">radio</span>复古磁带分享卡
+          </span>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="closeModal('modal-share')">
+<span class="material-symbols-outlined text-lg">close</span>
+</button>
+</div>
+<!-- Cassette Card Preview -->
+<div class="bg-surface-low border-2 border-outline rounded-2xl p-4 space-y-3 transition-colors duration-300">
+<div class="flex items-center justify-between text-[10px] font-bold text-on-surface-variant">
+<span id="share-tape-id">TAPE-03 · SIDE A</span>
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-3.5 rounded-full border border-outline inline-block"></span>
+<span class="w-3 h-1 rounded-full bg-outline inline-block"></span>
+<span class="w-3.5 h-3.5 rounded-full border border-outline inline-block"></span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-14 h-14 rounded-xl bg-primary-soft flex items-center justify-center text-3xl shrink-0" id="share-emoji">🦔</div>
+<div class="min-w-0 flex-1">
+<h4 class="text-sm font-extrabold text-on-surface truncate" id="share-title">《森林里的小刺猬》</h4>
+<p class="text-[11px] text-on-surface-variant line-clamp-2 mt-0.5" id="share-desc">秋天的森林里落满了金黄色的叶子，小刺猬背着红苹果出发啦。</p>
+</div>
+</div>
+<div class="bg-surface border border-dashed border-outline rounded-xl px-3 py-2 flex items-center justify-between">
+<span class="text-[11px] font-bold text-on-surface-variant truncate" id="share-code">#随身听磁带# ￥Hedgehog926￥</span>
+<button class="px-2.5 py-1 rounded-full bg-primary text-white text-[11px] font-bold shrink-0 active:scale-95 transition" onclick="copyShareCode()">复制口令</button>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2.5 text-center">
+<button class="p-2.5 rounded-2xl bg-surface-low border border-outline flex flex-col items-center gap-1 hover:bg-surface-container transition" onclick="closeModal('modal-share'); showToast('已分享给微信好友')">
+<span class="text-xl">💬</span>
+<span class="text-[11px] font-bold">微信好友</span>
+</button>
+<button class="p-2.5 rounded-2xl bg-surface-low border border-outline flex flex-col items-center gap-1 hover:bg-surface-container transition" onclick="closeModal('modal-share'); showToast('已保存磁带分享海报')">
+<span class="text-xl">🖼️</span>
+<span class="text-[11px] font-bold">保存海报</span>
+</button>
+<button class="p-2.5 rounded-2xl bg-surface-low border border-outline flex flex-col items-center gap-1 hover:bg-surface-container transition" onclick="copyShareCode()">
+<span class="text-xl">🔗</span>
+<span class="text-[11px] font-bold">复制口令</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Weekly Listening Report Modal -->
+<div class="absolute inset-0 bg-black/40 z-50 hidden items-center justify-center px-6" id="modal-weekly-report" onclick="closeModal('modal-weekly-report')">
+<div class="bg-surface rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-outline transition-colors duration-300" onclick="event.stopPropagation()">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-8 h-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-lg">bar_chart</span>
+</span>
+<h3 class="text-base font-extrabold">本周收听报告</h3>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="closeModal('modal-weekly-report')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="bg-surface-low border border-outline rounded-2xl p-3 text-center">
+<p class="text-[11px] text-on-surface-variant">本周累计收听</p>
+<p class="text-xl font-extrabold text-primary mt-0.5">210 <span class="text-xs font-bold">分钟</span></p>
+</div>
+<div class="bg-surface-low border border-outline rounded-2xl p-3 text-center">
+<p class="text-[11px] text-on-surface-variant">日均护耳时长</p>
+<p class="text-xl font-extrabold text-secondary mt-0.5">30 <span class="text-xs font-bold">分钟</span></p>
+</div>
+</div>
+<!-- Preferred Story Types -->
+<div class="bg-surface-low border border-outline rounded-2xl p-3.5 space-y-2.5">
+<p class="text-xs font-extrabold">偏好故事类型</p>
+<div class="space-y-2">
+<div>
+<div class="flex justify-between text-[11px] font-bold mb-1">
+<span>🌙 睡前童话</span>
+<span class="text-primary">62%</span>
+</div>
+<div class="w-full h-2 bg-surface-high rounded-full overflow-hidden">
+<div class="w-[62%] h-full bg-primary rounded-full"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[11px] font-bold mb-1">
+<span>🐳 自然科普</span>
+<span class="text-secondary">28%</span>
+</div>
+<div class="w-full h-2 bg-surface-high rounded-full overflow-hidden">
+<div class="w-[28%] h-full bg-secondary rounded-full"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[11px] font-bold mb-1">
+<span>🚀 宇宙冒险</span>
+<span class="text-on-surface-variant">10%</span>
+</div>
+<div class="w-full h-2 bg-surface-high rounded-full overflow-hidden">
+<div class="w-[10%] h-full bg-primary-accent rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<p class="text-[11px] text-on-surface-variant text-center">林小星本周睡前伴读非常规律，继续保持哦 ✨</p>
+<button class="w-full py-2.5 rounded-full bg-primary text-white font-bold text-sm" onclick="closeModal('modal-weekly-report')">我知道了</button>
+</div>
+</div>
+<div class="absolute inset-0 bg-black/40 z-50 hidden items-center justify-center px-6" id="modal-favorites" onclick="closeModal('modal-favorites')">
+<div class="bg-surface rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border border-outline transition-colors duration-300" onclick="event.stopPropagation()">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-extrabold">我的收藏</h3>
+<button class="text-on-surface-variant" onclick="closeModal('modal-favorites')"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="space-y-2 text-left">
+<div class="p-3 rounded-2xl bg-surface-low border border-outline flex items-center gap-3 cursor-pointer" onclick="closeModal('modal-favorites'); openStoryDetail('hedgehog')">
+<span class="text-2xl">🦔</span>
+<div class="flex-1"><p class="text-sm font-bold">《森林里的小刺猬》</p><p class="text-xs text-on-surface-variant">第3集 · 寻找会唱歌的蘑菇</p></div>
+<span class="material-symbols-outlined text-primary">play_circle</span>
+</div>
+<div class="p-3 rounded-2xl bg-surface-low border border-outline flex items-center gap-3 cursor-pointer" onclick="closeModal('modal-favorites'); openStoryDetail('secret-radio')">
+<span class="text-2xl">🌙</span>
+<div class="flex-1"><p class="text-sm font-bold">《森林里的秘密电台》</p><p class="text-xs text-on-surface-variant">共5集 · 睡前电台</p></div>
+<span class="material-symbols-outlined text-primary">play_circle</span>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute inset-0 bg-black/40 z-50 hidden items-center justify-center px-6" id="modal-recent" onclick="closeModal('modal-recent')">
+<div class="bg-surface rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border border-outline transition-colors duration-300" onclick="event.stopPropagation()">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-extrabold">最近播放</h3>
+<button class="text-on-surface-variant" onclick="closeModal('modal-recent')"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="space-y-2 text-left">
+<div class="p-3 rounded-2xl bg-surface-low border border-outline flex items-center gap-3 cursor-pointer" onclick="closeModal('modal-recent'); loadTrack(0); navigateTo('view-player')">
+<span class="text-2xl">🦔</span>
+<div class="flex-1"><p class="text-sm font-bold">《森林里的小刺猬》</p><p class="text-xs text-on-surface-variant">刚刚收听 · 第3集</p></div>
+<span class="material-symbols-outlined text-secondary">graphic_eq</span>
+</div>
+<div class="p-3 rounded-2xl bg-surface-low border border-outline flex items-center gap-3 cursor-pointer" onclick="closeModal('modal-recent'); loadTrack(2); navigateTo('view-player')">
+<span class="text-2xl">🐳</span>
+<div class="flex-1"><p class="text-sm font-bold">《深海两万里的秘密》</p><p class="text-xs text-on-surface-variant">昨天 · 第1集</p></div>
+<span class="material-symbols-outlined text-on-surface-variant">play_circle</span>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute top-16 left-1/2 -translate-x-1/2 bg-on-surface text-surface text-xs font-bold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity z-50 whitespace-nowrap" id="toast"></div>
+</div>
+<script>
+    // ==================== DATA & STATE ====================
+    const tracks = [
+      {
+        title: '《森林里的小刺猬》',
+        sub: '第3集 · 寻找会唱歌的蘑菇',
+        ep: '第 3 集',
+        emoji: '🦔',
+        en: 'Autumn Forest Walk',
+        cn: '秋日森林漫步 · 暖心伴读',
+        bg: 'from-[#f6e8d5] via-[#ebd4b7] to-[#dfb992]',
+        duration: 765, // 12:45
+        current: 333   // 05:33
+      },
+      {
+        title: '《晚安，小月亮》',
+        sub: '第1集 · 星星被子盖好啦',
+        ep: '第 1 集',
+        emoji: '🌙',
+        en: 'Goodnight Little Moon',
+        cn: '星光摇篮曲 · 睡前安抚',
+        bg: 'from-[#e3e8f8] via-[#d2dcf2] to-[#b9c8e8]',
+        duration: 620, // 10:20
+        current: 95
+      },
+      {
+        title: '《深海两万里的秘密》',
+        sub: '第2集 · 会发光的灯笼鱼',
+        ep: '第 2 集',
+        emoji: '🐳',
+        en: 'Deep Sea Adventure',
+        cn: '十万个为什么 · 海洋探索',
+        bg: 'from-[#d7f0ee] via-[#bce3e0] to-[#9cd1cd]',
+        duration: 840, // 14:00
+        current: 180
+      }
+    ];
+
+    const shelfStories = [
+      {
+        id: 'bear',
+        tape: 'TAPE-01 · SIDE A · 12集',
+        title: '小熊帕丁的晚安信箱',
+        meta: '3-5岁 · 睡前故事 · 45分钟',
+        age: '3-5岁',
+        emoji: '🐻',
+        bg: 'bg-amber-100',
+        liked: false,
+        desc: '小熊帕丁每天晚上都会收到森林小伙伴们的来信，每一个信封里都藏着一个温暖的晚安故事。当月光洒在木屋窗台，帕丁就会点亮小台灯，把这些温柔的信件一封一封读给大家听。',
+        episodes: [
+          { name: '第1集：寄给月亮的信', time: '07:40', progress: '已收听 100%', cached: true },
+          { name: '第2集：小松鼠的松果枕头', time: '08:15', progress: '未收听', cached: false }
+        ]
+      },
+      {
+        id: 'whale',
+        tape: 'TAPE-02 · SIDE B · 20集',
+        title: '深海两万里的秘密',
+        meta: '6-8岁 · 十万个为什么 · 68分钟',
+        age: '6-8岁',
+        emoji: '🐳',
+        bg: 'bg-teal-100',
+        liked: true,
+        desc: '潜入神秘的蓝色大海，认识会发光的灯笼鱼、聪明的章鱼先生，解答小朋友的海洋十万个为什么！每一集都有生动的水下音效，带你一起探索奇妙的珊瑚城堡。',
+        episodes: [
+          { name: '第1集：为什么海水是咸的', time: '09:10', progress: '已收听 80%', cached: true },
+          { name: '第2集：会发光的灯笼鱼', time: '14:00', progress: '未收听', cached: false }
+        ]
+      },
+      {
+        id: 'hedgehog',
+        tape: 'TAPE-03 · SIDE A · 8集',
+        title: '森林里的小刺猬',
+        meta: '3-5岁 · 自然童话 · 38分钟',
+        age: '3-5岁',
+        emoji: '🦔',
+        bg: 'bg-orange-100',
+        liked: true,
+        desc: '秋天的森林里落满了金黄色的叶子，小刺猬背着红苹果，去寻找传说中会唱歌的蘑菇。一路上它遇见了打瞌睡的松鼠、爱收集露珠的蜘蛛，收获了满满的友谊与温暖。',
+        episodes: [
+          { name: '第1集：红苹果出发啦', time: '08:05', progress: '已收听 100%', cached: true },
+          { name: '第3集：寻找会唱歌的蘑菇', time: '12:45', progress: '正在播放 43%', cached: true }
+        ]
+      },
+      {
+        id: 'star',
+        tape: 'TAPE-04 · SIDE B · 15集',
+        title: '小小宇航员的星空日记',
+        meta: '9-12岁 · 科普冒险 · 75分钟',
+        age: '9-12岁',
+        emoji: '🚀',
+        bg: 'bg-indigo-100',
+        liked: false,
+        desc: '坐上银色小飞船，飞过火星的红色峡谷和土星的漂亮光环，开启一场真实的宇宙科学大冒险。用孩子听得懂的语言，揭开黑洞、彗星和银河系的神秘面纱。',
+        episodes: [
+          { name: '第1集：土星光环是什么做的', time: '11:20', progress: '未收听', cached: false },
+          { name: '第2集：月球上的脚印会消失吗', time: '10:45', progress: '未收听', cached: false }
+        ]
+      },
+      {
+        id: 'secret-radio',
+        tape: 'FM 92.6 · 睡前电台 · 5集',
+        title: '森林里的秘密电台',
+        meta: '4-8岁 · 睡前故事 · 42分钟',
+        age: '6-8岁',
+        emoji: '🌙',
+        bg: 'bg-amber-200',
+        liked: true,
+        desc: '每当夜幕降临，老橡树洞里的复古电台就会准时亮起暖黄色的信号灯。跟着小松鼠主播一起收听奇幻晚安故事吧，轻柔风铃声伴你一夜好眠。',
+        episodes: [
+          { name: '第1集：松鼠邮差的夜班', time: '08:24', progress: '正在播放 65%', cached: true },
+          { name: '第2集：猫头鹰博士的深夜问答', time: '09:15', progress: '已收听 30%', cached: false }
+        ]
+      }
+    ];
+
+    const mixerTracks = [
+      { id: 'cricket', name: '夏夜虫鸣', desc: '柔和自然环境音', icon: 'nights_stay', color: 'bg-primary-soft text-primary', active: true, vol: 45 },
+      { id: 'fire', name: '温暖壁炉', desc: '噼啪木柴燃烧声', icon: 'local_fire_department', color: 'bg-amber-100 text-amber-700', active: true, vol: 60 },
+      { id: 'rain', name: '细雨沙沙', desc: '窗外温柔小雨声', icon: 'rainy', color: 'bg-teal-100 text-teal-700', active: false, vol: 35 },
+      { id: 'lullaby', name: '轻柔摇篮曲', desc: '八音盒晚安旋律', icon: 'music_note', color: 'bg-indigo-100 text-indigo-700', active: false, vol: 50 }
+    ];
+
+    let currentView = 'view-player';
+    let previousView = 'view-player';
+    let currentTrackIdx = 0;
+    let isPlaying = true;
+    let isDeerSpeaking = true;
+    let dailyLimit = 45;
+    let currentAgeFilter = '全部';
+    let activeDetailStory = shelfStories[4];
+    let typewriterTimer = null;
+    let detailDescExpanded = false;
+
+    // Timer state
+    let timerSeconds = 30 * 60;
+    let timerRunning = false;
+    let timerInterval = null;
+
+    const mainTabs = ['view-player', 'view-ai', 'view-shelf', 'view-profile'];
+
+    // ==================== DARK MODE & SCHEDULE ====================
+    const nightSchedules = [
+      { label: '20:00 - 次日 07:00', startMin: 20 * 60, endMin: 7 * 60 },
+      { label: '19:30 - 次日 07:00', startMin: 19 * 60 + 30, endMin: 7 * 60 },
+      { label: '21:00 - 次日 06:30', startMin: 21 * 60, endMin: 6 * 60 + 30 }
+    ];
+    let nightScheduleIdx = 0;
+    let autoNightEnabled = false;
+
+    function applyDarkModeState(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.querySelectorAll('.dark-mode-toggle').forEach(el => {
+        el.checked = isDark;
+      });
+    }
+
+    function toggleDarkMode(isDark) {
+      applyDarkModeState(isDark);
+      showToast(isDark ? '已开启夜间深色护眼模式' : '已切换为日间暖色模式');
+    }
+
+    function isWithinNightSchedule(date = new Date()) {
+      const s = nightSchedules[nightScheduleIdx];
+      const nowMin = date.getHours() * 60 + date.getMinutes();
+      if (s.startMin > s.endMin) {
+        return nowMin >= s.startMin || nowMin < s.endMin;
+      }
+      return nowMin >= s.startMin && nowMin < s.endMin;
+    }
+
+    function checkAutoNightMode() {
+      if (!autoNightEnabled) return;
+      const shouldBeDark = isWithinNightSchedule();
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      if (shouldBeDark !== isCurrentlyDark) {
+        applyDarkModeState(shouldBeDark);
+      }
+    }
+
+    function toggleAutoNight(checked) {
+      autoNightEnabled = checked;
+      if (checked) {
+        const s = nightSchedules[nightScheduleIdx];
+        if (isWithinNightSchedule()) {
+          applyDarkModeState(true);
+          showToast(`已开启定时夜间模式（${s.label}），当前已生效`);
+        } else {
+          showToast(`已开启定时夜间模式（${s.label}）`);
+        }
+      } else {
+        showToast('已关闭定时自动夜间模式');
+      }
+    }
+
+    function cycleNightSchedule() {
+      nightScheduleIdx = (nightScheduleIdx + 1) % nightSchedules.length;
+      const s = nightSchedules[nightScheduleIdx];
+      document.getElementById('night-schedule-label').textContent = s.label;
+      if (autoNightEnabled) {
+        checkAutoNightMode();
+      }
+      showToast(`夜间生效时段已切换为：${s.label}`);
+    }
+
+    function simulateAutoNightTrigger() {
+      autoNightEnabled = true;
+      const toggle = document.getElementById('auto-night-toggle');
+      if (toggle) toggle.checked = true;
+      applyDarkModeState(true);
+      const s = nightSchedules[nightScheduleIdx];
+      showToast(`🌙 已到达 ${s.label.split(' - ')[0]}，自动开启夜间护眼模式`);
+    }
+
+    setInterval(checkAutoNightMode, 60000);
+
+    // ==================== NAVIGATION ====================
+    function navigateTo(viewId) {
+      if (viewId === currentView) return;
+      previousView = currentView;
+      currentView = viewId;
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+
+      const bottomNav = document.getElementById('bottom-nav');
+      if (mainTabs.includes(viewId)) {
+        bottomNav.style.display = 'flex';
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+          if (tab.dataset.tab === viewId) {
+            tab.classList.add('bg-primary-accent', 'text-white');
+            tab.classList.remove('text-on-surface-variant');
+          } else {
+            tab.classList.remove('bg-primary-accent', 'text-white');
+            tab.classList.add('text-on-surface-variant');
+          }
+        });
+      } else {
+        bottomNav.style.display = 'none';
+      }
+      if (viewId === 'view-shelf') updateContinueBanner();
+      document.getElementById('app-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBack() {
+      navigateTo(previousView || 'view-player');
+    }
+
+    // ==================== PLAYER LOGIC ====================
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(Math.floor(sec % 60)).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderPlayerTrack() {
+      const t = tracks[currentTrackIdx];
+      document.getElementById('player-story-title').textContent = t.title;
+      document.getElementById('player-story-sub').textContent = t.sub;
+      document.getElementById('player-ep-badge').textContent = t.ep;
+      document.getElementById('player-cover-emoji').textContent = t.emoji;
+      document.getElementById('player-cover-en').textContent = t.en;
+      document.getElementById('player-cover-cn').textContent = t.cn;
+      document.getElementById('player-cover-bg').className = `relative rounded-2xl overflow-hidden bg-gradient-to-br ${t.bg} aspect-[4/3] mb-4 flex items-center justify-center transition-colors duration-500`;
+      updateProgressUI();
+      updateContinueBanner();
+    }
+
+    function updateProgressUI() {
+      const t = tracks[currentTrackIdx];
+      const pct = Math.min(100, Math.max(0, (t.current / t.duration) * 100));
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('time-current').textContent = formatTime(t.current);
+      document.getElementById('time-total').textContent = formatTime(t.duration);
+    }
+
+    function updateContinueBanner() {
+      const t = tracks[currentTrackIdx];
+      const emojiEl = document.getElementById('shelf-continue-emoji');
+      const titleEl = document.getElementById('shelf-continue-title');
+      const progEl = document.getElementById('shelf-continue-progress');
+      if (emojiEl) emojiEl.textContent = t.emoji;
+      if (titleEl) titleEl.textContent = `${t.title}· ${t.ep}`;
+      if (progEl) progEl.textContent = `已播 ${formatTime(t.current)} / ${formatTime(t.duration)}`;
+    }
+
+    function continueListening() {
+      if (!isPlaying) togglePlay();
+      navigateTo('view-player');
+      showToast('继续播放：' + tracks[currentTrackIdx].title);
+    }
+
+    function loadTrack(idx) {
+      currentTrackIdx = (idx + tracks.length) % tracks.length;
+      renderPlayerTrack();
+      if (!isPlaying) togglePlay();
+    }
+
+    function prevTrack() {
+      loadTrack(currentTrackIdx - 1);
+      showToast('已切换至：' + tracks[currentTrackIdx].title);
+    }
+
+    function nextTrack() {
+      loadTrack(currentTrackIdx + 1);
+      showToast('已切换至：' + tracks[currentTrackIdx].title);
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const icon = document.getElementById('icon-play-toggle');
+      const reelL = document.getElementById('reel-left');
+      const reelR = document.getElementById('reel-right');
+      const eq = document.getElementById('player-eq');
+      const dot = document.getElementById('player-status-dot');
+      if (isPlaying) {
+        icon.textContent = 'pause';
+        reelL.classList.remove('reel-paused');
+        reelR.classList.remove('reel-paused');
+        eq.classList.remove('eq-paused');
+        dot.classList.add('animate-pulse');
+      } else {
+        icon.textContent = 'play_arrow';
+        reelL.classList.add('reel-paused');
+        reelR.classList.add('reel-paused');
+        eq.classList.add('eq-paused');
+        dot.classList.remove('animate-pulse');
+      }
+    }
+
+    // Real 1-second playback tick
+    setInterval(() => {
+      if (isPlaying) {
+        const t = tracks[currentTrackIdx];
+        if (t.current < t.duration) {
+          t.current += 1;
+        } else {
+          nextTrack();
+        }
+        updateProgressUI();
+      }
+    }, 1000);
+
+    // Progress bar click & drag seek
+    const progressTrack = document.getElementById('progress-track');
+    let isSeeking = false;
+    function seekFromEvent(e) {
+      const rect = progressTrack.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+      tracks[currentTrackIdx].current = Math.floor(ratio * tracks[currentTrackIdx].duration);
+      updateProgressUI();
+    }
+    progressTrack.addEventListener('mousedown', (e) => { isSeeking = true; seekFromEvent(e); });
+    window.addEventListener('mousemove', (e) => { if (isSeeking) seekFromEvent(e); });
+    window.addEventListener('mouseup', () => { isSeeking = false; });
+    progressTrack.addEventListener('touchstart', (e) => { isSeeking = true; seekFromEvent(e); }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (isSeeking) seekFromEvent(e); }, { passive: true });
+    window.addEventListener('touchend', () => { isSeeking = false; });
+
+    // ==================== AI INTERACTION ====================
+    let aiStyle = 'gentle'; // 'gentle' | 'explore'
+    const aiQaBank = {
+      dinosaur: {
+        q: '为什么恐龙会灭绝呀？',
+        gentle: '很久很久以前，有一颗大大的小行星撞到了地球，扬起了厚厚的灰尘遮住了太阳，地球变得好冷好冷，恐龙找不到食物就慢慢消失啦。现在它们变成了博物馆里的化石，安安静静地睡在那里呢。',
+        explore: '哇，这个问题超酷！大约6600万年前，一颗像城市一样大的小行星撞击了地球，掀起了遮天蔽日的尘埃！地球进入漫长的“冬天”，不过有一小部分长羽毛的小恐龙进化成了今天的小鸟哦！'
+      },
+      moon: {
+        q: '月亮为什么会跟着我走？',
+        gentle: '其实月亮离我们非常非常远，无论你走多远，它和你的角度几乎不会变，就像一位温柔的夜空好朋友，一直悄悄陪着你散步、护送你回家睡觉哦！',
+        explore: '哈哈，这是个有趣的科学小现象！因为月亮离地球足足有38万公里远，相比之下我们散步走的距离太小啦，所以从你的眼睛看过去，月亮就像一直跟着你跑一样！'
+      },
+      hedgehog: {
+        q: '小刺猬冬天睡在哪里？',
+        gentle: '小刺猬会在软绵绵的落叶堆下面，或者暖呼呼的树洞里铺一张干草床，把自己蜷成毛茸茸的小球，盖好落叶被子，舒舒服服地冬眠到春天！',
+        explore: '小刺猬可是厉害的建筑师！冬天来临前，它会收集好多干燥的树叶和苔藓，在树根下搭一个防风又保暖的小窝，心跳还会变慢来节省能量呢！'
+      }
+    };
+
+    const aiHistoryRecords = [
+      { time: '20:24', q: '为什么恐龙会灭绝呀？', style: '温柔哄睡' },
+      { time: '昨天 20:15', q: '月亮为什么会跟着我走？', style: '温柔哄睡' },
+      { time: '前天 19:50', q: '小刺猬冬天睡在哪里？', style: '活泼探索' }
+    ];
+
+    function setAiStyle(style, btn) {
+      aiStyle = style;
+      document.querySelectorAll('.ai-style-pill').forEach(p => {
+        p.className = 'ai-style-pill px-3 py-1 rounded-full text-xs font-bold text-on-surface-variant hover:text-on-surface transition';
+      });
+      btn.className = 'ai-style-pill px-3 py-1 rounded-full text-xs font-bold bg-primary text-white transition';
+
+      const toneBadge = document.getElementById('deer-tone-badge');
+      const statusText = document.getElementById('deer-status-text');
+      if (style === 'gentle') {
+        toneBadge.textContent = '● 温柔甜美音色';
+        if (isDeerSpeaking) {
+          statusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-primary-accent"></span><span>轻声细语为你解答中...（轻点小鹿可切换状态）</span>';
+        }
+        showToast('已切换为：温柔哄睡风格');
+      } else {
+        toneBadge.textContent = '● 好奇活力音色';
+        if (isDeerSpeaking) {
+          statusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-primary-accent"></span><span>元气满满为你揭秘中...（轻点小鹿可切换状态）</span>';
+        }
+        showToast('已切换为：活泼探索风格');
+      }
+    }
+
+    function renderAiHistory() {
+      const list = document.getElementById('ai-history-list');
+      document.getElementById('ai-history-count').textContent = aiHistoryRecords.length + '条';
+      if (aiHistoryRecords.length === 0) {
+        list.innerHTML = '<p class="text-xs text-on-surface-variant text-center py-2">暂无问答记录</p>';
+        return;
+      }
+      list.innerHTML = aiHistoryRecords.map(item => `
+        <div class="flex items-center justify-between py-1.5 border-b border-outline/40 last:border-none">
+          <div class="min-w-0 pr-2">
+            <p class="text-xs font-bold text-on-surface truncate">“${item.q}”</p>
+            <p class="text-[10px] text-on-surface-variant">${item.time} · ${item.style}</p>
+          </div>
+          <span class="material-symbols-outlined text-sm text-primary shrink-0">chat_bubble_outline</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleAiHistory() {
+      const list = document.getElementById('ai-history-list');
+      const chevron = document.getElementById('ai-history-chevron');
+      const isHidden = list.classList.contains('hidden');
+      list.classList.toggle('hidden');
+      chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function toggleDeerState() {
+      isDeerSpeaking = !isDeerSpeaking;
+      const wrap = document.getElementById('deer-avatar-wrap');
+      const status = document.getElementById('deer-status-text');
+      const btnTitle = document.getElementById('btn-mic-title');
+      const eqBadge = document.getElementById('deer-eq-badge');
+      if (isDeerSpeaking) {
+        wrap.classList.add('deer-speaking');
+        wrap.classList.remove('deer-listening');
+        eqBadge.classList.remove('eq-paused');
+        const msg = aiStyle === 'gentle' ? '轻声细语为你解答中...' : '元气满满为你揭秘中...';
+        status.innerHTML = `<span class="w-2 h-2 rounded-full bg-primary-accent"></span><span>${msg}（轻点小鹿可切换状态）</span>`;
+        btnTitle.textContent = '按住说话 / 轻点打断';
+      } else {
+        wrap.classList.remove('deer-speaking');
+        wrap.classList.add('deer-listening');
+        eqBadge.classList.add('eq-paused');
+        status.innerHTML = '<span class="w-2 h-2 rounded-full bg-secondary"></span><span>正在听你说话...（松开即可解答）</span>';
+        btnTitle.textContent = '正在聆听中...';
+      }
+    }
+
+    function askQuickQuestion(key) {
+      const qa = aiQaBank[key];
+      if (!qa) return;
+      const q = qa.q;
+      const a = aiStyle === 'gentle' ? qa.gentle : qa.explore;
+
+      document.getElementById('ai-empty-state').classList.add('hidden');
+      document.getElementById('ai-chat-area').classList.remove('hidden');
+      document.getElementById('ai-question-text').textContent = `“${q}”`;
+      if (!isDeerSpeaking) toggleDeerState();
+
+      aiHistoryRecords.unshift({
+        time: '刚刚',
+        q: q,
+        style: aiStyle === 'gentle' ? '温柔哄睡' : '活泼探索'
+      });
+      if (aiHistoryRecords.length > 6) aiHistoryRecords.pop();
+      renderAiHistory();
+
+      const ansEl = document.getElementById('ai-answer-text');
+      ansEl.textContent = '';
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      let i = 0;
+      typewriterTimer = setInterval(() => {
+        ansEl.textContent += a.charAt(i);
+        i++;
+        if (i >= a.length) clearInterval(typewriterTimer);
+      }, 30);
+    }
+
+    function clearAiChat() {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      document.getElementById('ai-chat-area').classList.add('hidden');
+      document.getElementById('ai-empty-state').classList.remove('hidden');
+      showToast('已清空当前对话');
+    }
+
+    // ==================== SHELF & DETAIL ====================
+    function renderShelf(animate = false) {
+      const query = document.getElementById('shelf-search').value.trim().toLowerCase();
+      document.getElementById('btn-clear-search').classList.toggle('hidden', query.length === 0);
+      document.getElementById('shelf-radio-section').classList.toggle('hidden', query.length > 0 || currentAgeFilter !== '全部');
+
+      const filtered = shelfStories.filter(s => {
+        const matchAge = currentAgeFilter === '全部' || s.age === currentAgeFilter;
+        const matchQuery = !query || s.title.toLowerCase().includes(query) || s.tape.toLowerCase().includes(query) || s.meta.toLowerCase().includes(query);
+        return matchAge && matchQuery;
+      });
+
+      const listEl = document.getElementById('shelf-list');
+      const emptyEl = document.getElementById('shelf-empty');
+
+      if (animate) {
+        listEl.classList.remove('shelf-fade');
+        void listEl.offsetWidth;
+        listEl.classList.add('shelf-fade');
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = filtered.map(s => `
+        <div onclick="openStoryDetail('${s.id}')" class="bg-surface-low border border-outline rounded-2xl p-3 flex items-center gap-3 cursor-pointer hover:bg-surface-container/60 active:scale-[0.99] transition">
+          <div class="w-16 h-16 rounded-xl ${s.bg} flex items-center justify-center text-2xl shrink-0">${s.emoji}</div>
+          <div class="flex-1 min-w-0">
+            <span class="text-[10px] font-bold text-primary">${s.tape}</span>
+            <h3 class="text-sm font-extrabold truncate">${s.title}</h3>
+            <p class="text-xs text-on-surface-variant">${s.meta}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="event.stopPropagation(); addToQueue('${s.title}')" title="加入下一首" class="w-8 h-8 rounded-full border border-outline flex items-center justify-center text-secondary hover:bg-secondary-soft transition">
+              <span class="material-symbols-outlined text-base">playlist_add</span>
+            </button>
+            <button onclick="event.stopPropagation(); toggleShelfHeart('${s.id}', this)" title="收藏" class="w-8 h-8 rounded-full border border-outline flex items-center justify-center text-primary hover:bg-primary-soft transition">
+              <span class="material-symbols-outlined text-base">${s.liked ? 'favorite' : 'favorite_border'}</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToQueue(title) {
+      showToast(`《${title}》已加入播放队列`);
+    }
+
+    function filterShelf() {
+      renderShelf(false);
+    }
+
+    function clearShelfSearch() {
+      document.getElementById('shelf-search').value = '';
+      currentAgeFilter = '全部';
+      document.querySelectorAll('.age-pill').forEach((p, idx) => {
+        p.className = idx === 0
+          ? 'age-pill px-4 py-1.5 rounded-full text-xs font-bold bg-secondary text-white transition shrink-0'
+          : 'age-pill px-4 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline text-on-surface-variant transition shrink-0';
+      });
+      renderShelf(true);
+    }
+
+    function selectAge(age, btn) {
+      currentAgeFilter = age;
+      document.querySelectorAll('.age-pill').forEach(p => {
+        p.className = 'age-pill px-4 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline text-on-surface-variant transition shrink-0';
+      });
+      btn.className = 'age-pill px-4 py-1.5 rounded-full text-xs font-bold bg-secondary text-white transition shrink-0';
+      renderShelf(true);
+    }
+
+    function toggleShelfHeart(id, btn) {
+      const story = shelfStories.find(s => s.id === id);
+      if (!story) return;
+      story.liked = !story.liked;
+      const icon = btn.querySelector('.material-symbols-outlined');
+      icon.textContent = story.liked ? 'favorite' : 'favorite_border';
+      icon.classList.remove('heart-pop');
+      void icon.offsetWidth;
+      icon.classList.add('heart-pop');
+      showToast(story.liked ? `已收藏《${story.title}》` : '已取消收藏');
+    }
+
+    function toggleDetailDesc() {
+      detailDescExpanded = !detailDescExpanded;
+      const descEl = document.getElementById('detail-desc');
+      const toggleBtn = document.getElementById('detail-desc-toggle');
+      if (detailDescExpanded) {
+        descEl.classList.remove('line-clamp-2');
+        toggleBtn.innerHTML = '<span>收起简介</span><span class="material-symbols-outlined text-sm">expand_less</span>';
+      } else {
+        descEl.classList.add('line-clamp-2');
+        toggleBtn.innerHTML = '<span>展开完整简介</span><span class="material-symbols-outlined text-sm">expand_more</span>';
+      }
+    }
+
+    function renderDetailEpisodes() {
+      const story = activeDetailStory;
+      document.getElementById('detail-episodes').innerHTML = story.episodes.map((ep, idx) => `
+        <div onclick="playCurrentDetail(${idx})" class="${idx === 0 ? 'bg-primary-soft/60 border-primary-accent/30' : 'bg-surface-low border-outline hover:bg-surface-container'} border rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer transition">
+          <span class="w-9 h-9 rounded-full ${idx === 0 ? 'bg-primary text-white' : 'bg-surface-high text-on-surface-variant'} font-bold text-xs flex items-center justify-center shrink-0">
+            ${idx === 0 ? '<span class="material-symbols-outlined text-lg">graphic_eq</span>' : '0' + (idx + 1)}
+          </span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold ${idx === 0 ? 'text-primary' : ''} truncate">${ep.name}</p>
+            <p class="text-xs text-on-surface-variant">${ep.time} · ${ep.progress}</p>
+          </div>
+          <button onclick="event.stopPropagation(); toggleEpCache(${idx})" title="${ep.cached ? '已离线缓存' : '离线缓存本集'}" class="w-8 h-8 rounded-full flex items-center justify-center ${ep.cached ? 'bg-secondary-soft text-secondary' : 'bg-surface border border-outline text-on-surface-variant hover:text-primary'} transition shrink-0">
+            <span class="material-symbols-outlined text-base">${ep.cached ? 'check_circle' : 'download'}</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleEpCache(epIdx) {
+      const ep = activeDetailStory.episodes[epIdx];
+      if (!ep) return;
+      ep.cached = !ep.cached;
+      renderDetailEpisodes();
+      showToast(ep.cached ? `已离线缓存：${ep.name}` : `已取消缓存：${ep.name}`);
+    }
+
+    function openStoryDetail(id) {
+      const story = shelfStories.find(s => s.id === id) || shelfStories[0];
+      activeDetailStory = story;
+      detailDescExpanded = false;
+      document.getElementById('detail-desc').classList.add('line-clamp-2');
+      document.getElementById('detail-desc-toggle').innerHTML = '<span>展开完整简介</span><span class="material-symbols-outlined text-sm">expand_more</span>';
+
+      document.getElementById('detail-emoji').textContent = story.emoji;
+      document.getElementById('detail-age').textContent = story.age;
+      document.getElementById('detail-tag').textContent = story.tape;
+      document.getElementById('detail-title').textContent = `《${story.title}》`;
+      document.getElementById('detail-desc').textContent = story.desc;
+      document.getElementById('detail-ep-count').textContent = `共 ${story.episodes.length} 集`;
+
+      renderDetailEpisodes();
+      navigateTo('view-detail');
+    }
+
+    function openShareModal() {
+      document.getElementById('share-tape-id').textContent = activeDetailStory.tape;
+      document.getElementById('share-emoji').textContent = activeDetailStory.emoji;
+      document.getElementById('share-title').textContent = `《${activeDetailStory.title}》`;
+      document.getElementById('share-desc').textContent = activeDetailStory.desc;
+      document.getElementById('share-code').textContent = `#随身听磁带# ￥${activeDetailStory.id.toUpperCase()}926￥`;
+      openModal('modal-share');
+    }
+
+    function copyShareCode() {
+      const code = document.getElementById('share-code').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      closeModal('modal-share');
+      showToast('已复制分享口令，快去分享吧');
+    }
+
+    function playCurrentDetail(epIdx) {
+      const ep = activeDetailStory.episodes[epIdx] || activeDetailStory.episodes[0];
+      tracks[currentTrackIdx] = {
+        ...tracks[currentTrackIdx],
+        title: `《${activeDetailStory.title}》`,
+        sub: ep.name,
+        ep: `第 ${epIdx + 1} 集`,
+        emoji: activeDetailStory.emoji,
+        current: 0
+      };
+      renderPlayerTrack();
+      if (!isPlaying) togglePlay();
+      navigateTo('view-player');
+      showToast(`开始播放《${activeDetailStory.title}》`);
+    }
+
+    // ==================== TIMER & WHITE NOISE MIXER ====================
+    const mixerPresets = {
+      'rain-fire': {
+        label: '雨夜壁炉',
+        tracks: { cricket: { active: false, vol: 20 }, fire: { active: true, vol: 70 }, rain: { active: true, vol: 55 }, lullaby: { active: false, vol: 30 } }
+      },
+      'forest-night': {
+        label: '森林夏夜',
+        tracks: { cricket: { active: true, vol: 65 }, fire: { active: false, vol: 30 }, rain: { active: true, vol: 35 }, lullaby: { active: false, vol: 40 } }
+      },
+      'sweet-lullaby': {
+        label: '温柔摇篮',
+        tracks: { cricket: { active: true, vol: 30 }, fire: { active: false, vol: 40 }, rain: { active: false, vol: 25 }, lullaby: { active: true, vol: 65 } }
+      }
+    };
+
+    function applyMixerPreset(presetKey, btn) {
+      const preset = mixerPresets[presetKey];
+      if (!preset) return;
+      mixerTracks.forEach(t => {
+        const cfg = preset.tracks[t.id];
+        if (cfg) {
+          t.active = cfg.active;
+          t.vol = cfg.vol;
+        }
+      });
+      document.querySelectorAll('.preset-pill').forEach(p => {
+        p.className = 'preset-pill px-3 py-1.5 rounded-full text-xs font-bold bg-surface-low border border-outline hover:bg-primary-soft hover:border-primary-accent/30 transition shrink-0';
+      });
+      btn.className = 'preset-pill px-3 py-1.5 rounded-full text-xs font-bold bg-secondary text-white transition shrink-0';
+      renderMixer();
+      showToast(`已应用助眠配方：${preset.label}`);
+    }
+
+    function renderMixer() {
+      const container = document.getElementById('mixer-tracks');
+      container.innerHTML = mixerTracks.map(t => `
+        <div class="bg-surface-low border border-outline rounded-2xl p-3.5 space-y-2.5 transition-colors duration-300">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl ${t.color} flex items-center justify-center">
+                <span class="material-symbols-outlined">${t.icon}</span>
+              </span>
+              <div>
+                <p class="text-sm font-bold">${t.name}</p>
+                <p class="text-xs text-on-surface-variant">${t.desc} · <span id="vol-text-${t.id}">${t.vol}%</span></p>
+              </div>
+            </div>
+            <input type="checkbox" ${t.active ? 'checked' : ''} class="w-5 h-5 accent-primary rounded cursor-pointer" onchange="toggleMixerTrack('${t.id}', this.checked)" />
+          </div>
+          <input type="range" min="0" max="100" value="${t.vol}" class="w-full mixer-slider ${t.active ? '' : 'opacity-40'}" oninput="updateMixerVol('${t.id}', this.value)" />
+        </div>
+      `).join('');
+      updateMixerSummary();
+    }
+
+    function toggleMixerTrack(id, checked) {
+      const t = mixerTracks.find(m => m.id === id);
+      if (t) t.active = checked;
+      renderMixer();
+      showToast(`${checked ? '已开启' : '已关闭'} ${t.name}`);
+    }
+
+    function updateMixerVol(id, val) {
+      const t = mixerTracks.find(m => m.id === id);
+      if (t) {
+        t.vol = val;
+        document.getElementById(`vol-text-${id}`).textContent = val + '%';
+      }
+    }
+
+    function updateMixerSummary() {
+      const activeNames = mixerTracks.filter(m => m.active).map(m => m.name);
+      document.getElementById('mixer-summary').textContent = activeNames.length > 0 ? activeNames.join(' · ') : '未开启任何白噪音';
+    }
+
+    function updateTimerDisplay() {
+      const formatted = formatTime(timerSeconds);
+      document.getElementById('timer-display').textContent = formatted;
+      document.getElementById('player-timer-badge').textContent = `睡前定时 · ${formatted}`;
+    }
+
+    function setTimerPreset(mins, btn, customLabel) {
+      timerSeconds = mins * 60;
+      updateTimerDisplay();
+      document.querySelectorAll('.timer-pill').forEach(p => {
+        p.className = 'timer-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface border border-outline';
+      });
+      btn.className = 'timer-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-secondary text-white';
+      showToast(customLabel ? `已设为：${customLabel}` : `定时已设为 ${mins} 分钟`);
+    }
+
+    function toggleTimerRunning() {
+      timerRunning = !timerRunning;
+      const icon = document.getElementById('icon-timer-toggle');
+      const text = document.getElementById('text-timer-toggle');
+      if (timerRunning) {
+        icon.textContent = 'pause';
+        text.textContent = '暂停计时';
+        showToast('睡前倒计时已开始');
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            icon.textContent = 'play_arrow';
+            text.textContent = '开始计时';
+            if (isPlaying) togglePlay();
+            showToast('定时结束，已温柔暂停播放');
+          }
+        }, 1000);
+      } else {
+        clearInterval(timerInterval);
+        icon.textContent = 'play_arrow';
+        text.textContent = '继续计时';
+      }
+    }
+
+    // ==================== PROFILE & SETTINGS ====================
+    function adjustLimit(delta) {
+      dailyLimit = Math.max(15, Math.min(90, dailyLimit + delta));
+      document.getElementById('limit-badge').textContent = dailyLimit + '分钟';
+      document.getElementById('limit-bar').style.width = ((dailyLimit / 90) * 100) + '%';
+      const remain = Math.max(0, dailyLimit - 35);
+      document.getElementById('limit-remain-badge').textContent = `剩余 ${remain} 分钟`;
+      document.getElementById('ear-progress-bar').style.width = Math.min(100, Math.round((35 / dailyLimit) * 100)) + '%';
+    }
+
+    function selectVoice(card, name) {
+      document.querySelectorAll('.voice-card').forEach(c => {
+        c.classList.remove('border-2', 'border-primary');
+        c.classList.add('border', 'border-outline');
+        c.querySelector('.voice-badge').textContent = '试听';
+        c.querySelector('.voice-badge').className = 'voice-badge text-[11px] font-semibold text-on-surface-variant';
+      });
+      card.classList.remove('border', 'border-outline');
+      card.classList.add('border-2', 'border-primary');
+      card.querySelector('.voice-badge').textContent = '使用中';
+      card.querySelector('.voice-badge').className = 'voice-badge text-[11px] font-bold text-primary';
+      showToast('正在试听并切换：' + name);
+    }
+
+    function confirmClearCache() {
+      closeModal('modal-clear-cache');
+      document.getElementById('cache-size-text').textContent = '已缓存 0 个故事 · 占用 0 MB';
+      showToast('已清理 186 MB 缓存');
+    }
+
+    // ==================== MODALS & TOAST ====================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => t.classList.add('opacity-0'), 2000);
+    }
+
+    // Initialize dynamic views
+    renderPlayerTrack();
+    renderShelf(false);
+    renderMixer();
+    renderAiHistory();
+  </script>
+</body></html>

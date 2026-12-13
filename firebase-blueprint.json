@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Family profile, parental guard settings, voice preference, and bounded favorites/cache lists for a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the family account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "familyName": {
+          "type": "string",
+          "description": "Display name of the family radio station.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "dailyLimit": {
+          "type": "number",
+          "description": "Daily bedtime listening limit in minutes (15 to 90)."
+        },
+        "sleepLockEnabled": {
+          "type": "boolean",
+          "description": "Whether bedtime screen lock is enabled."
+        },
+        "darkMode": {
+          "type": "boolean",
+          "description": "Whether night eye-care dark mode is active."
+        },
+        "autoNightEnabled": {
+          "type": "boolean",
+          "description": "Whether scheduled automatic night mode is enabled."
+        },
+        "nightScheduleIdx": {
+          "type": "number",
+          "description": "Selected index into the predefined night schedules (0 to 2)."
+        },
+        "selectedVoice": {
+          "type": "string",
+          "description": "Selected storyteller voice persona.",
+          "enum": ["温柔妈妈音", "复古电台叔叔", "故事姐姐"],
+          "maxLength": 20
+        },
+        "aiStyle": {
+          "type": "string",
+          "description": "Selected Little Deer AI speaking style.",
+          "enum": ["gentle", "explore"],
+          "maxLength": 16
+        },
+        "favoriteStoryIds": {
+          "type": "array",
+          "description": "Bounded list (max 20) of favorited shelf story IDs."
+        },
+        "cachedEpisodeKeys": {
+          "type": "array",
+          "description": "Bounded list (max 50) of cached episode keys in storyId:index format."
+        },
+        "mixerPreset": {
+          "type": "string",
+          "description": "Last selected white noise mixer preset identifier.",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the family profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "familyName",
+        "dailyLimit",
+        "sleepLockEnabled",
+        "darkMode",
+        "autoNightEnabled",
+        "nightScheduleIdx",
+        "selectedVoice",
+        "aiStyle",
+        "favoriteStoryIds",
+        "cachedEpisodeKeys",
+        "mixerPreset",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "A recorded child question and Little Deer AI answer stored under the parent's account for review.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning family account.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "question": {
+          "type": "string",
+          "description": "The question asked by the child.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "answer": {
+          "type": "string",
+          "description": "The AI-generated bedtime response from Little Deer.",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "style": {
+          "type": "string",
+          "description": "AI style mode used for the reply.",
+          "enum": ["gentle", "explore"],
+          "maxLength": 16
+        },
+        "styleLabel": {
+          "type": "string",
+          "description": "Human-readable Chinese label for the style.",
+          "enum": ["温柔哄睡", "活泼探索"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the Q&A record was created."
+        }
+      },
+      "required": [
+        "ownerId",
+        "question",
+        "answer",
+        "style",
+        "styleLabel",
+        "createdAt"
+      ]
+    },
+    "ListeningLog": {
+      "title": "ListeningLog",
+      "description": "Daily bedtime story listening summary keyed by YYYY-MM-DD under the user's account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning family account.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date key in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "minutes": {
+          "type": "number",
+          "description": "Total bedtime story minutes listened on this day (0 to 240)."
+        },
+        "storiesCount": {
+          "type": "number",
+          "description": "Number of stories played on this day (0 to 50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this day's log was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this day's log was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "minutes",
+        "storiesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SleepDiaryEntry": {
+      "title": "SleepDiaryEntry",
+      "description": "Daily baby sleep diary note, bedtime, mood, and Little Red Flower check-in status keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning family account.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date key in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "bedtime": {
+          "type": "string",
+          "description": "Recorded bedtime in HH:mm format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "mood": {
+          "type": "string",
+          "description": "Baby's bedtime sleep mood.",
+          "enum": ["sweet", "calm", "coaxed"],
+          "maxLength": 12
+        },
+        "flowerEarned": {
+          "type": "boolean",
+          "description": "Whether the Little Red Flower badge was earned for this night."
+        },
+        "storyTitle": {
+          "type": "string",
+          "description": "Favorite bedtime story played that night.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short bedtime journal note written by parents.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this diary entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this diary entry was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "bedtime",
+        "mood",
+        "flowerEarned",
+        "storyTitle",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettings"
+      },
+      "description": "Owner-only family radio settings, parental guard preferences, and bounded favorites/cache state."
+    },
+    "/users/{userId}/aiMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/AiMessage"
+      },
+      "description": "Owner-only subcollection storing Little Deer AI conversation records for parents to review."
+    },
+    "/users/{userId}/listeningLogs/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/ListeningLog"
+      },
+      "description": "Owner-only subcollection storing daily bedtime listening minutes for weekly trend charts."
+    },
+    "/users/{userId}/sleepDiary/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/SleepDiaryEntry"
+      },
+      "description": "Owner-only subcollection storing baby sleep diary entries and Little Red Flower check-in records."
+    }
+  }
+}

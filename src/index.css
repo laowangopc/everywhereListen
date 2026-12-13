@@ -1,0 +1,707 @@
+@import "tailwindcss";
+@import "material-symbols/outlined.css" layer(base);
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-surface: var(--c-surface);
+  --color-surface-low: var(--c-surface-low);
+  --color-surface-container: var(--c-surface-container);
+  --color-surface-high: var(--c-surface-high);
+  --color-primary: var(--c-primary);
+  --color-primary-accent: var(--c-primary-accent);
+  --color-primary-soft: var(--c-primary-soft);
+  --color-secondary: var(--c-secondary);
+  --color-secondary-soft: var(--c-secondary-soft);
+  --color-on-surface: var(--c-on-surface);
+  --color-on-surface-variant: var(--c-on-surface-variant);
+  --color-outline: var(--c-outline);
+}
+
+:root {
+  --c-surface: #f4f8f6;
+  --c-surface-low: #ffffff;
+  --c-surface-container: #ebf2ee;
+  --c-surface-high: #dfe9e4;
+  --c-primary: #d95b38;
+  --c-primary-accent: #ee7958;
+  --c-primary-soft: #fdf0eb;
+  --c-secondary: #287a64;
+  --c-secondary-soft: #e2f4ed;
+  --c-on-surface: #182521;
+  --c-on-surface-variant: #5e726b;
+  --c-outline: #dce7e2;
+}
+
+html.dark {
+  --c-surface: #121816;
+  --c-surface-low: #1b2421;
+  --c-surface-container: #161e1b;
+  --c-surface-high: #25302c;
+  --c-primary: #de7f5d;
+  --c-primary-accent: #ec9475;
+  --c-primary-soft: #2e201b;
+  --c-secondary: #53a88e;
+  --c-secondary-soft: #1a2d27;
+  --c-on-surface: #eef4f1;
+  --c-on-surface-variant: #96aaa2;
+  --c-outline: #2b3833;
+}
+
+body {
+  background-color: #e4eee9;
+  color: var(--c-on-surface);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+html.dark body {
+  background-color: #0b100e;
+}
+
+/* Outer atmospheric canvas backdrop */
+.studio-backdrop {
+  background-color: #e4eee9;
+  background-image:
+    radial-gradient(circle at 18% 15%, rgba(255, 255, 255, 0.85) 0%, transparent 45%),
+    radial-gradient(circle at 82% 85%, rgba(173, 219, 204, 0.45) 0%, transparent 50%),
+    radial-gradient(circle at 75% 18%, rgba(252, 224, 211, 0.4) 0%, transparent 40%);
+}
+
+html.dark .studio-backdrop {
+  background-color: #0b100e;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(44, 96, 80, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 80% 85%, rgba(168, 92, 64, 0.14) 0%, transparent 50%);
+}
+
+/* Sculpted phone hardware shell */
+.phone-chassis {
+  box-shadow:
+    0 32px 72px -18px rgba(17, 42, 34, 0.22),
+    0 12px 28px -10px rgba(17, 42, 34, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html.dark .phone-chassis {
+  box-shadow:
+    0 36px 80px -16px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Dimensional ceramic elevated surface */
+.surface-3d {
+  background: linear-gradient(180deg, #ffffff 0%, #fafcfb 100%);
+  border: 1px solid rgba(210, 224, 218, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(20, 44, 36, 0.03),
+    0 14px 30px -12px rgba(20, 44, 36, 0.09);
+}
+
+html.dark .surface-3d {
+  background: linear-gradient(180deg, #202a27 0%, #19221f 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Carved recessed hardware groove */
+.surface-recessed {
+  background-color: #e9f1ed;
+  border: 1px solid rgba(198, 215, 207, 0.65);
+  box-shadow:
+    inset 0 2px 5px rgba(18, 42, 34, 0.07),
+    inset 0 1px 2px rgba(18, 42, 34, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html.dark .surface-recessed {
+  background-color: #111715;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Tactile 3D coral primary button */
+.btn-3d-primary {
+  background: linear-gradient(180deg, #f28261 0%, #d85735 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 5px rgba(132, 38, 16, 0.28),
+    0 10px 22px -6px rgba(216, 87, 53, 0.45),
+    0 3px 8px -2px rgba(216, 87, 53, 0.25);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-3d-primary:hover {
+  filter: brightness(1.04);
+}
+
+.btn-3d-primary:active {
+  transform: translateY(1.5px) scale(0.97);
+  box-shadow:
+    inset 0 2px 4px rgba(132, 38, 16, 0.25),
+    0 4px 10px -3px rgba(216, 87, 53, 0.35);
+}
+
+html.dark .btn-3d-primary {
+  background: linear-gradient(180deg, #e58e6d 0%, #c96847 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 5px rgba(84, 28, 14, 0.35),
+    0 10px 24px -6px rgba(201, 104, 71, 0.38);
+}
+
+/* Tactile 3D ceramic hardware button */
+.btn-3d-ceramic {
+  background: linear-gradient(180deg, #ffffff 0%, #eef4f1 100%);
+  border: 1px solid rgba(212, 226, 219, 0.9);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1.5px 3px rgba(20, 44, 36, 0.04),
+    0 5px 12px -3px rgba(20, 44, 36, 0.1),
+    0 1px 2px rgba(20, 44, 36, 0.06);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+}
+
+.btn-3d-ceramic:active {
+  transform: translateY(1px) scale(0.96);
+  box-shadow:
+    inset 0 2px 4px rgba(20, 44, 36, 0.08),
+    0 1px 2px rgba(20, 44, 36, 0.05);
+}
+
+html.dark .btn-3d-ceramic {
+  background: linear-gradient(180deg, #27332f 0%, #1c2623 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 6px 14px -4px rgba(0, 0, 0, 0.5);
+}
+
+/* Tactile 3D mint botanical button */
+.btn-3d-mint {
+  background: linear-gradient(180deg, #eefaf5 0%, #d8f1e7 100%);
+  border: 1px solid rgba(154, 212, 192, 0.55);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 6px 14px -4px rgba(40, 122, 100, 0.16);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+}
+
+.btn-3d-mint:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+html.dark .btn-3d-mint {
+  background: linear-gradient(180deg, #203730 0%, #182a24 100%);
+  border: 1px solid rgba(83, 168, 142, 0.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 6px 16px -4px rgba(0, 0, 0, 0.45);
+}
+
+/* Frosted acrylic floating dock & HUD */
+.glass-float {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 28px -8px rgba(18, 42, 34, 0.14),
+    0 2px 6px rgba(18, 42, 34, 0.05);
+}
+
+html.dark .glass-float {
+  background: rgba(27, 36, 33, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 32px -8px rgba(0, 0, 0, 0.65);
+}
+
+/* Artwork bezel frame with inner shadow & specular ring */
+.artwork-frame {
+  box-shadow:
+    0 16px 32px -12px rgba(20, 44, 36, 0.24),
+    0 4px 10px -2px rgba(20, 44, 36, 0.1);
+}
+
+html.dark .artwork-frame {
+  box-shadow:
+    0 18px 36px -10px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+html.dark .artwork-dim {
+  filter: brightness(0.88) contrast(1.03);
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+.icon-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.view-enter {
+  animation: fadeIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shelf-fade {
+  animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.reel-spin {
+  animation: spinSlow 6s linear infinite;
+}
+
+.reel-paused {
+  animation-play-state: paused;
+}
+
+/* 3D Floating & Magnetic Reel Cassette Shelf Card */
+.cassette-3d-stage {
+  perspective: 950px;
+}
+
+.cassette-3d-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cassette-3d-card[data-engaged="true"] {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    0 22px 38px -12px rgba(20, 44, 36, 0.2),
+    0 10px 18px -8px rgba(40, 122, 100, 0.14);
+}
+
+html.dark .cassette-3d-card[data-engaged="true"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 44px -10px rgba(0, 0, 0, 0.72),
+    0 8px 18px -6px rgba(83, 168, 142, 0.18);
+}
+
+.cassette-reel-rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinSlow 3.8s linear infinite;
+}
+
+@keyframes tapeRibbonGlide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+.cassette-tape-shimmer {
+  animation: tapeRibbonGlide 1.4s linear infinite;
+}
+
+/* Mechanical Player Cassette Bay: Eject & Insert 3D Physics */
+.cassette-deck-bay {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+@keyframes cassetteEjectMotion {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+  18% {
+    transform: translate3d(0, 3px, -2px) rotateX(2deg) scale(0.992);
+  }
+  68% {
+    transform: translate3d(0, -60%, 28px) rotateX(-14deg) scale(0.935);
+  }
+  100% {
+    transform: translate3d(0, -54%, 22px) rotateX(-11deg) scale(0.945);
+  }
+}
+
+@keyframes cassetteInsertMotion {
+  0% {
+    transform: translate3d(0, -56%, 24px) rotateX(-11deg) scale(0.945);
+  }
+  56% {
+    transform: translate3d(0, -5%, 4px) rotateX(-2deg) scale(0.992);
+  }
+  82% {
+    transform: translate3d(0, 3.5px, -2px) rotateX(1.8deg) scale(0.997);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+.cassette-cartridge-shell {
+  transform-origin: center bottom;
+  will-change: transform;
+  transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cassette-cartridge-shell[data-phase="loaded"] {
+  transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+}
+
+.cassette-cartridge-shell[data-phase="ejecting"] {
+  animation: cassetteEjectMotion 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  box-shadow:
+    0 24px 36px -10px rgba(8, 22, 17, 0.58),
+    0 8px 16px -4px rgba(8, 22, 17, 0.32);
+}
+
+.cassette-cartridge-shell[data-phase="ejected"] {
+  transform: translate3d(0, -54%, 22px) rotateX(-11deg) scale(0.945);
+  box-shadow:
+    0 24px 36px -10px rgba(8, 22, 17, 0.58),
+    0 8px 16px -4px rgba(8, 22, 17, 0.32);
+}
+
+.cassette-cartridge-shell[data-phase="inserting"] {
+  animation: cassetteInsertMotion 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cassette-hinged-lid {
+  transform-origin: bottom center;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease;
+}
+
+.cassette-hinged-lid[data-open="true"] {
+  transform: rotateX(-16deg) translateY(3px);
+  opacity: 0.72;
+}
+
+.cassette-hinged-lid[data-open="false"] {
+  transform: rotateX(0deg) translateY(0);
+  opacity: 0.16;
+}
+
+@keyframes magneticDockPulse {
+  0% {
+    opacity: 0.92;
+    transform: scale(0.985);
+    box-shadow:
+      0 0 0 2px rgba(40, 122, 100, 0.75),
+      0 0 22px 2px rgba(83, 168, 142, 0.48),
+      inset 0 0 14px rgba(255, 224, 148, 0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.035);
+    box-shadow:
+      0 0 0 1px rgba(40, 122, 100, 0),
+      0 0 32px 6px rgba(83, 168, 142, 0),
+      inset 0 0 0 rgba(255, 224, 148, 0);
+  }
+}
+
+.magnetic-dock-pulse {
+  animation: magneticDockPulse 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+
+.eq-paused .eq-bar {
+  animation-play-state: paused;
+  transform: scaleY(0.32);
+}
+
+@keyframes deerTalk {
+  0%, 100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3px) scale(1.025) rotate(-1.2deg);
+  }
+  75% {
+    transform: translateY(-2px) scale(1.015) rotate(1.2deg);
+  }
+}
+
+@keyframes deerListen {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.deer-speaking {
+  animation: deerTalk 1.15s ease-in-out infinite;
+}
+
+.deer-listening {
+  animation: deerListen 2.4s ease-in-out infinite;
+}
+
+.pulse-ring {
+  animation: pulseRing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.heart-pop {
+  animation: heartPop 0.35s ease-out;
+}
+
+/* Little Red Flower Reward Claim Particle & Coin Animations */
+@keyframes rewardParticleBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.3) rotate(0deg);
+  }
+  16% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(var(--tx), var(--ty), 0) scale(var(--sc)) rotate(calc(var(--rot) * 0.8));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(var(--tx), calc(var(--ty) + 26px), 0) scale(0.35) rotate(var(--rot));
+  }
+}
+
+@keyframes rewardHaloExpand {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.35);
+  }
+}
+
+@keyframes rewardFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1.06);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -155%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -190%) scale(0.92);
+  }
+}
+
+.reward-particle {
+  will-change: transform, opacity;
+  animation-name: rewardParticleBurst;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+
+.reward-halo-ring {
+  will-change: transform, opacity;
+  animation: rewardHaloExpand 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.reward-float-label {
+  will-change: transform, opacity;
+  animation: rewardFloatUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes breathingMiniPulse {
+  0%, 100% {
+    transform: scale(0.75);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.85;
+  }
+}
+
+.star-twinkle {
+  animation: starTwinkle 3.4s ease-in-out infinite;
+}
+
+@keyframes shootingStarDrift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-24deg) scaleX(0.4);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  42% {
+    transform: translate3d(-190px, 86px, 0) rotate(-24deg) scaleX(1.1);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(-190px, 86px, 0) rotate(-24deg) scaleX(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes moonSleepBreathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.shooting-star-streak {
+  animation: shootingStarDrift 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.moon-sleep-breathe {
+  animation: moonSleepBreathe 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.breathing-mini-pulse {
+  animation: breathingMiniPulse 4s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Tactile 3D mixer slider */
+input[type="range"].mixer-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c-surface-high);
+  box-shadow: inset 0 1.5px 3px rgba(18, 42, 34, 0.12);
+  outline: none;
+}
+
+input[type="range"].mixer-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #edf4f0 100%);
+  cursor: pointer;
+  border: 2.5px solid var(--c-primary);
+  box-shadow:
+    0 3px 8px rgba(18, 42, 34, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].mixer-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
